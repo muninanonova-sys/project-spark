@@ -1,20 +1,26 @@
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
   }
 
   try {
     const { question, subject, language } = req.body || {};
 
-    if (!question) {
-      return res.status(400).json({ error: "Question is required" });
+    if (!question || !question.trim()) {
+      return res.status(400).json({
+        error: "Question is required"
+      });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      return res.status(500).json({ error: "API key is not configured" });
+      return res.status(500).json({
+        error: "API key is not configured in Vercel"
+      });
     }
 
     const response = await fetch(
@@ -26,16 +32,26 @@ export default async function handler(req, res) {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: `You are Project Spark, a friendly school tutor.
-Teach students in classes 2 to 10.
+          contents: [
+            {
+              parts: [
+                {
+                  text: `You are Project Spark, a friendly AI school tutor.
+
+Teach students from classes 2 to 10.
+
 Subject: ${subject || "General"}
 Language: ${language || "English"}
-Explain clearly with examples.
+
+Explain concepts in simple language.
+Give examples.
+Use step-by-step explanations.
+
 Student question: ${question}`
-            }]
-          }]
+                }
+              ]
+            }
+          ]
         })
       }
     );
@@ -44,20 +60,34 @@ Student question: ${question}`
 
     if (!response.ok) {
       return res.status(502).json({
-        error: "Gemini API request failed"
+        error: "Gemini API request failed",
+        details: data.error?.message || "Unknown Gemini error",
+        status: response.status
       });
     }
 
     const answer =
-      data.candidates?.[0]?.content?.parts?.[0]?.text;
+      data.candidates?.[0]?.content?.parts
+        ?.map(part => part.text || "")
+        .join("\n");
+
+    if (!answer) {
+      return res.status(502).json({
+        error: "Gemini returned an empty answer",
+        details: data.candidates?.[0]?.finishReason || "No answer available"
+      });
+    }
 
     return res.status(200).json({
-      answer: answer || "No answer received."
+      answer
     });
 
   } catch (error) {
+    console.error("Project Spark Error:", error);
+
     return res.status(500).json({
-      error: "Server error"
+      error: "Server error",
+      details: error.message
     });
   }
 }
