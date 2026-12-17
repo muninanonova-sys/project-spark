@@ -124,8 +124,25 @@ subject:document.getElementById('subject').value,
 language:document.getElementById('language').value
 })
 });
-const data=await response.json();
-if(!response.ok)throw new Error(data.error||'AI connection failed');
+const raw = await response.text();
+
+let data;
+
+try {
+  data = JSON.parse(raw);
+} catch {
+  throw new Error(
+    "Server returned non-JSON response: " + raw.slice(0, 200)
+  );
+}
+
+if (!response.ok) {
+  throw new Error(
+    data.details || data.error || "AI connection failed"
+  );
+}
+
+answer.textContent = data.answer || "No answer received.";
 answer.textContent=data.answer;
 }catch(error){
 answer.textContent='Connection Error: '+error.message;
