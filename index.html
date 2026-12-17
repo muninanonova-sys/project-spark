@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT SPARK - AI Learning</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#080d20;
+ color:white;
+}
+header{
+ background:#111a35;
+ padding:18px 25px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #293557;
+}
+.logo{font-size:25px;font-weight:bold;color:#62d9ff}
+.logo span{color:#a78bfa}
+nav{display:flex;gap:10px;flex-wrap:wrap}
+button,select{
+ padding:11px 16px;
+ border:0;
+ border-radius:9px;
+ cursor:pointer;
+ font-weight:bold;
+}
+nav button,.secondary{
+ background:#202c4d;
+ color:white;
+}
+nav button:hover,.secondary:hover{background:#35466e}
+main{padding:25px;max-width:1250px;margin:auto}
+.hero{
+ background:linear-gradient(120deg,#174b83,#5935a8);
+ padding:35px;
+ border-radius:20px;
+ margin-bottom:25px;
+}
+.hero h1{font-size:34px;margin:0 0 10px}
+.hero p{color:#e0e7ff}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:17px;
+ margin:20px 0;
+}
+.card{
+ background:#121d38;
+ padding:23px;
+ border:1px solid #283657;
+ border-radius:15px;
+}
+.card h3{color:#65d5ff}
+.card button,.primary{
+ background:linear-gradient(90deg,#398cff,#8855ee);
+ color:white;
+ margin-top:10px;
+}
+.card button:hover,.primary:hover{opacity:.85}
+.section{
+ background:#121d38;
+ padding:25px;
+ border-radius:16px;
+ margin-top:22px;
+ border:1px solid #283657;
+}
+input,textarea,select{
+ background:#202c49;
+ color:white;
+ border:1px solid #435274;
+ padding:13px;
+ border-radius:9px;
+ width:100%;
+ margin:8px 0;
+}
+textarea{min-height:100px;resize:vertical}
+.answer{
+ background:#1c2b4c;
+ padding:17px;
+ border-radius:12px;
+ margin-top:15px;
+ line-height:1.7;
+ white-space:pre-wrap;
+}
+.hidden{display:none}
+.option{
+ display:block;
+ width:100%;
+ text-align:left;
+ margin:10px 0;
+ background:#263758;
+ color:white;
+}
+.option:hover{background:#3a5281}
+.correct{background:#167b55!important}
+.wrong{background:#a33b49!important}
+footer{text-align:center;padding:25px;color:#8da1c7}
+.small{color:#9fb0d0;font-size:13px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">⚡ PROJECT <span>SPARK</span></div>
+ <nav>
+  <button onclick="showPage('home')">Home</button>
+  <button onclick="showPage('tutor')">AI Tutor</button>
+  <button onclick="showPage('quiz')">Quiz</button>
+  <button onclick="showPage('notes')">My Notes</button>
+ </nav>
+</header>
+
+<main>
+
+<!-- HOME -->
+<div id="home">
+ <div class="hero">
+  <h1>Welcome to Project Spark! ⚡</h1>
+  <p>Your personal learning companion. Learn, explore, practice and grow.</p>
+  <button class="primary" onclick="showPage('tutor')">Start Learning →</button>
+ </div>
+
+ <div class="section">
+  <h2>📚 Choose Your Class</h2>
+  <select id="classSelect">
+   <option>Class 2</option><option>Class 3</option>
+   <option>Class 4</option><option>Class 5</option>
+   <option>Class 6</option><option>Class 7</option>
+   <option>Class 8</option><option>Class 9</option>
+   <option>Class 10</option>
+  </select>
+
+  <select id="boardSelect">
+   <option>CBSE</option>
+   <option>ICSE</option>
+  </select>
+ </div>
+
+ <h2>Explore Learning</h2>
+ <div class="cards">
+  <div class="card">
+   <h3>🤖 AI Tutor</h3>
+   <p>Ask questions and understand difficult topics.</p>
+   <button onclick="showPage('tutor')">Open Tutor</button>
+  </div>
+  <div class="card">
+   <h3>📝 Smart Quiz</h3>
+   <p>Test your knowledge with interactive questions.</p>
+   <button onclick="showPage('quiz')">Start Quiz</button>
+  </div>
+  <div class="card">
+   <h3>📒 My Notes</h3>
+   <p>Write and save your study notes.</p>
+   <button onclick="showPage('notes')">Open Notes</button>
+  </div>
+  <div class="card">
+   <h3>🌐 Languages</h3>
+   <p>Explore Hindi and English learning.</p>
+   <button onclick="showPage('tutor')">Explore</button>
+  </div>
+ </div>
+</div>
+
+<!-- AI TUTOR -->
+<div id="tutor" class="hidden">
+ <div class="section">
+  <h2>🤖 Project Spark AI Tutor</h2>
+  <p>Ask your learning questions.</p>
+
+  <select id="subject">
+   <option>Science</option>
+   <option>Mathematics</option>
+   <option>English</option>
+   <option>Hindi</option>
+   <option>Social Science</option>
+   <option>Computer</option>
+   <option>Sanskrit</option>
+  </select>
+
+  <select id="language">
+   <option>English</option>
+   <option>Hindi</option>
+   <option>Hinglish</option>
+  </select>
+
+  <textarea id="question" placeholder="Ask anything... Example: What is photosynthesis?"></textarea>
+
+  <button class="primary" onclick="askAI()">Ask Tutor ✨</button>
+  <div id="aiAnswer" class="answer hidden"></div>
+  <p class="small">Demo tutor: answers use built-in sample explanations. Connect an AI service securely for live AI responses.</p>
+ </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="hidden">
+ <div class="section">
+  <h2>📝 Knowledge Challenge</h2>
+  <select id="quizSubject">
+   <option>Science</option>
+   <option>Mathematics</option>
+   <option>Computer</option>
+  </select>
+  <button class="primary" onclick="startQuiz()">Start Quiz</button>
+  <div id="quizArea"></div>
+ </div>
+</div>
+
+<!-- NOTES -->
+<div id="notes" class="hidden">
+ <div class="section">
+  <h2>📒 My Study Notes</h2>
+  <input id="noteTitle" placeholder="Note title">
+  <textarea id="noteText" placeholder="Write your notes here..."></textarea>
+  <button class="primary" onclick="saveNote()">Save Note</button>
+  <h3>Saved Notes</h3>
+  <div id="savedNotes"></div>
+ </div>
+</div>
+
+</main>
+
+<footer>
+ PROJECT SPARK © 2026 | Learn • Explore • Achieve
+</footer>
+
+<script>
+function showPage(page){
+ ['home','tutor','quiz','notes'].forEach(id=>{
+  document.getElementById(id).classList.add('hidden');
+ });
+ document.getElementById(page).classList.remove('hidden');
+ if(page==='notes') displayNotes();
+}
+
+function askAI(){
+ const q=document.getElementById('question').value.trim();
+ const lang=document.getElementById('language').value;
+ const subject=document.getElementById('subject').value;
+ const output=document.getElementById('aiAnswer');
+
+ if(!q){
+  alert('Please enter a question!');
+  return;
+ }
+
+ let answer='';
+
+ const text=q.toLowerCase();
+
+ if(text.includes('photosynthesis')){
+  answer='Photosynthesis is the process by which green plants make their own food using sunlight, water and carbon dioxide.\n\nThe plant uses chlorophyll to capture sunlight. Oxygen is released during this process.';
+ }
+ else if(text.includes('gravity')){
+  answer='Gravity is a force that attracts objects towards each other. Earth’s gravity keeps us on the ground and makes objects fall towards Earth.';
+ }
+ else if(text.includes('fraction')){
+  answer='A fraction represents a part of a whole. For example, 1/2 means one out of two equal parts.';
+ }
+ else if(text.includes('computer')){
+  answer='A computer is an electronic device that accepts data, processes it and produces information. Its main parts include input, processing, output and storage.';
+ }
+ else if(text.includes('water cycle')){
+  answer='The water cycle is the continuous movement of water through evaporation, condensation, precipitation and collection.';
+ }
+ else{
+  answer='Welcome to your '+subject+' learning session!\n\nYour question: '+q+'\n\nThink about the topic step by step. First understand its definition, then explore examples and practise related questions.\n\nThis is a demo response. Connect a live AI API to receive intelligent answers to any question.';
+ }
+
+ if(lang==='Hindi'){
+  answer='आपका प्रश्न: '+q+'\n\n'+answer+'\n\nयह एक डेमो उत्तर है। लाइव AI के लिए AI API कनेक्शन आवश्यक है।';
+ }
+
+ output.textContent=answer;
+ output.classList.remove('hidden');
+}
+
+const questions={
+ Science:[
+  {q:'Which planet is known as the Red Planet?',o:['Earth','Mars','Jupiter','Venus'],a:1},
+  {q:'Which gas do plants absorb?',o:['Oxygen','Nitrogen','Carbon dioxide','Hydrogen'],a:2},
+  {q:'What is H2O?',o:['Oxygen','Water','Salt','Hydrogen'],a:1}
+ ],
+ Mathematics:[
+  {q:'What is 12 × 5?',o:['50','55','60','65'],a:2},
+  {q:'What is 100 divided by 4?',o:['20','25','30','40'],a:1},
+  {q:'What is the square of 9?',o:['18','72','81','99'],a:2}
+ ],
+ Computer:[
+  {q:'What does CPU stand for?',o:['Central Processing Unit','Computer Personal Unit','Central Power Utility','Control Program Unit'],a:0},
+  {q:'Which is an input device?',o:['Monitor','Printer','Keyboard','Speaker'],a:2},
+  {q:'What is HTML used for?',o:['Webpage structure','Cooking','Painting walls','Calculating only'],a:0}
+ ]
+};
+
+let currentQuestions=[];
+let current=0;
+let score=0;
+
+function startQuiz(){
+ currentQuestions=questions[document.getElementById('quizSubject').value];
+ current=0;
+ score=0;
+ showQuestion();
+}
+
+function showQuestion(){
+ const area=document.getElementById('quizArea');
+
+ if(current>=currentQuestions.length){
+  area.innerHTML='<h2>🎉 Quiz Completed!</h2><h3>Your Score: '+score+'/'+currentQuestions.length+'</h3><button class="primary" onclick="startQuiz()">Try Again</button>';
+  return;
+ }
+
+ const q=currentQuestions[current];
+ area.innerHTML='<h3>Question '+(current+1)+' of '+currentQuestions.length+'</h3><h2>'+q.q+'</h2>';
+
+ q.o.forEach((option,i)=>{
+  const btn=document.createElement('button');
+  btn.className='option';
+  btn.textContent=option;
+  btn.onclick=()=>checkAnswer(i);
+  area.appendChild(btn);
+ });
+}
+
+function checkAnswer(i){
+ const q=currentQuestions[current];
+ const area=document.getElementById('quizArea');
+ const buttons=area.querySelectorAll('.option');
+
+ buttons.forEach((btn,index)=>{
+  btn.disabled=true;
+  if(index===q.a)btn.classList.add('correct');
+  if(index===i && i!==q.a)btn.classList.add('wrong');
+ });
+
+ if(i===q.a)score++;
+
+ const next=document.createElement('button');
+ next.className='primary';
+ next.textContent='Next Question →';
+ next.onclick=()=>{
+  current++;
+  showQuestion();
+ };
+ area.appendChild(next);
+}
+
+function saveNote(){
+ const title=document.getElementById('noteTitle').value.trim();
+ const content=document.getElementById('noteText').value.trim();
+
+ if(!title || !content){
+  alert('Enter a title and your notes!');
+  return;
+ }
+
+ let notes=JSON.parse(localStorage.getItem('sparkNotes')||'[]');
+ notes.push({title,content});
+ localStorage.setItem('sparkNotes',JSON.stringify(notes));
+
+ document.getElementById('noteTitle').value='';
+ document.getElementById('noteText').value='';
+ displayNotes();
+}
+
+function displayNotes(){
+ const notes=JSON.parse(localStorage.getItem('sparkNotes')||'[]');
+ const area=document.getElementById('savedNotes');
+ area.innerHTML='';
+
+ notes.forEach((note,index)=>{
+  const div=document.createElement('div');
+  div.className='answer';
+
+  const heading=document.createElement('h3');
+  heading.textContent=note.title;
+
+  const paragraph=document.createElement('p');
+  paragraph.textContent=note.content;
+
+  const del=document.createElement('button');
+  del.className='secondary';
+  del.textContent='Delete';
+  del.onclick=()=>{
+   notes.splice(index,1);
+   localStorage.setItem('sparkNotes',JSON.stringify(notes));
+   displayNotes();
+  };
+
+  div.append(heading,paragraph,del);
+  area.appendChild(div);
+ });
+}
+</script>
+
+</body>
+</html>
