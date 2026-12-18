@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,6 +37,12 @@ textarea{min-height:90px;resize:vertical}
 .difficulty{font-size:12px;color:#65d9ff;font-weight:bold}
 .quiz-explanation{background:#233657;padding:12px;border-radius:9px;margin-top:12px;line-height:1.5}
 #quizResult{padding:18px;background:#14213d;border-radius:12px;margin-top:18px}
+
+.notes-result{background:#0c1730;border:1px solid #34466b;border-radius:13px;padding:20px;margin-top:18px;line-height:1.7}
+.notes-result h3{color:#65d9ff}
+.notes-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.notes-meta{color:#a9caff;font-size:13px;margin:8px 0 16px}
+
 @media(max-width:600px){
  main{padding:10px}
  header{padding:12px}
@@ -46,10 +51,19 @@ textarea{min-height:90px;resize:vertical}
  .chat-controls{flex-wrap:wrap}
  .chat-controls button{width:100%}
 }
+
+@media print{
+ body{background:white!important;color:black!important}
+ body *{visibility:hidden!important}
+ #notesPaper,#notesPaper *{visibility:visible!important}
+ #notesPaper{position:absolute;left:0;top:0;width:100%;background:white!important;color:black!important;padding:24px}
+ #notesPaper h2,#notesPaper h3{color:black!important}
+}
 </style>
 </head>
 
 <body>
+
 <header>
 <div class="logo">⚡ PROJECT SPARK</div>
 <nav>
@@ -90,14 +104,16 @@ textarea{min-height:90px;resize:vertical}
 <p>Learn with AI.</p>
 <button onclick="show('tutor')">Open</button>
 </div>
+
 <div class="card">
 <h3>📝 AI Quiz</h3>
 <p>Create quizzes on any topic.</p>
 <button onclick="show('quiz')">Open</button>
 </div>
+
 <div class="card">
 <h3>📒 Notes</h3>
-<p>Save study notes.</p>
+<p>Generate and save study notes.</p>
 <button onclick="show('notes')">Open</button>
 </div>
 </div>
@@ -135,11 +151,12 @@ Hello! 👋 I'm your AI tutor. Ask me anything!
 <textarea id="question" placeholder="Type your question..."></textarea>
 <button id="sendButton" onclick="askAI()">Send ➤</button>
 </div>
+
 <button onclick="newChat()">＋ New Chat</button>
 </div>
 </section>
 
-<!-- NEW AI QUIZ -->
+<!-- AI QUIZ -->
 <section id="quiz" class="hidden">
 <div class="panel">
 <h2>⚡ AI Quiz Generator</h2>
@@ -204,11 +221,11 @@ Hello! 👋 I'm your AI tutor. Ask me anything!
 <optgroup label="Other Subjects">
 <option>General Knowledge</option>
 <option>Current Affairs</option>
-<option>Agriculture</option>
-<option>Business Studies</option>
 <option>Entrepreneurship</option>
 <option>Art and Drawing</option>
 <option>Other</option>
+<option>Agriculture</option>
+<option>Business Studies</option>
 </optgroup>
 </select>
 
@@ -248,20 +265,140 @@ Create Another Quiz
 </div>
 </section>
 
-<!-- NOTES -->
+<!-- AI NOTES GENERATOR -->
 <section id="notes" class="hidden">
+
 <div class="panel">
-<h2>📒 My Notes</h2>
-<input id="title" placeholder="Note title">
-<textarea id="note" placeholder="Write your notes..."></textarea>
-<button onclick="saveNote()">Save Note</button>
+<h2>📒 AI Notes Generator</h2>
+<p>Create easy-to-understand study notes for your class and subject.</p>
+
+<label>Student Name</label>
+<input id="notesStudentName" placeholder="Enter your name">
+
+<label>Select Class</label>
+<select id="notesClass">
+<option>Class 2</option><option>Class 3</option>
+<option>Class 4</option><option>Class 5</option>
+<option>Class 6</option><option>Class 7</option>
+<option>Class 8</option><option>Class 9</option>
+<option>Class 10</option>
+</select>
+
+<label>Board / Study Material</label>
+<select id="notesBoard">
+<option>NCERT</option>
+<option>CBSE</option>
+<option>ICSE</option>
+<option>School Textbook</option>
+<option>Other</option>
+</select>
+
+<label>Select Subject</label>
+<select id="notesSubject">
+
+<optgroup label="Science">
+<option>General Science</option>
+<option>Physics</option>
+<option>Chemistry</option>
+<option>Biology</option>
+<option>Environmental Science</option>
+</optgroup>
+
+<optgroup label="Mathematics">
+<option>Mathematics</option>
+<option>Algebra</option>
+<option>Geometry</option>
+<option>Fractions</option>
+<option>Trigonometry</option>
+<option>Statistics</option>
+</optgroup>
+
+<optgroup label="Languages">
+<option>English</option>
+<option>Hindi</option>
+<option>Sanskrit</option>
+<option>French</option>
+<option>Other Languages</option>
+</optgroup>
+
+<optgroup label="Social Studies">
+<option>Social Science</option>
+<option>History</option>
+<option>Geography</option>
+<option>Civics</option>
+<option>Political Science</option>
+<option>Economics</option>
+</optgroup>
+
+<optgroup label="Computer">
+<option>Computer Science</option>
+<option>Coding</option>
+<option>Artificial Intelligence</option>
+<option>Robotics</option>
+<option>Cyber Safety</option>
+</optgroup>
+
+<optgroup label="Other Subjects">
+<option>General Knowledge</option>
+<option>Current Affairs</option>
+<option>Entrepreneurship</option>
+<option>Art and Drawing</option>
+<option>Agriculture</option>
+<option>Business Studies</option>
+<option>Other</option>
+</optgroup>
+
+</select>
+
+<label>Chapter Title</label>
+<input id="notesChapter" placeholder="Enter chapter name">
+
+<label>Subtopic (optional)</label>
+<input id="notesSubtopic" placeholder="Enter subtopic">
+
+<label>Topic Title</label>
+<input id="notesTopic" placeholder="What topic do you want notes on?">
+
+<label>Notes Language</label>
+<select id="notesLanguage">
+<option>English</option>
+<option>Hindi</option>
+<option>Hinglish</option>
+</select>
+
+<button id="generateNotesButton" onclick="generateNotes()">
+✨ Generate Complete Notes
+</button>
+
+<div id="notesStatus" class="answer hidden"></div>
+</div>
+
+<div id="generatedNotesPanel" class="panel hidden">
+
+<div id="notesPaper" class="notes-result">
+<h2 id="generatedNotesHeading">Your Study Notes</h2>
+<div id="generatedNotesMeta" class="notes-meta"></div>
+<div id="generatedNotesContent"></div>
+</div>
+
+<div class="notes-actions">
+<button onclick="downloadNotesPDF()">📄 Download Notes as PDF</button>
+<button onclick="saveGeneratedNotes()">💾 Save Notes</button>
+</div>
+
+</div>
+
+<div class="panel">
+<h2>📚 My Saved Notes</h2>
 <div id="notesList"></div>
 </div>
+
 </section>
 
 </main>
 
 <script>
+
 /* NAVIGATION */
 
 let chatHistory=[];
@@ -302,7 +439,10 @@ const questionBox=document.getElementById('question');
 const sendButton=document.getElementById('sendButton');
 const question=questionBox.value.trim();
 
-if(!question){alert('Please enter a question');return;}
+if(!question){
+alert('Please enter a question');
+return;
+}
 
 const previousHistory=[...chatHistory];
 addMessage('user',question);
@@ -622,37 +762,191 @@ currentQuiz=[];
 quizSubmitted=false;
 }
 
-/* NOTES */
+/* AI NOTES GENERATOR */
 
-function saveNote(){
-const title=document.getElementById('title').value.trim();
-const note=document.getElementById('note').value.trim();
+let latestGeneratedNotes='';
 
-if(!title||!note){
-alert('Enter title and notes');
+async function generateNotes(){
+
+const name=document.getElementById('notesStudentName').value.trim();
+const studentClass=document.getElementById('notesClass').value;
+const board=document.getElementById('notesBoard').value;
+const subject=document.getElementById('notesSubject').value;
+const chapter=document.getElementById('notesChapter').value.trim();
+const subtopic=document.getElementById('notesSubtopic').value.trim();
+const topic=document.getElementById('notesTopic').value.trim();
+const language=document.getElementById('notesLanguage').value;
+
+if(!name){
+alert('Please enter your name.');
+return;
+}
+
+if(!chapter){
+alert('Please enter the chapter title.');
+return;
+}
+
+if(!topic){
+alert('Please enter the topic title.');
+return;
+}
+
+const button=document.getElementById('generateNotesButton');
+const status=document.getElementById('notesStatus');
+const panel=document.getElementById('generatedNotesPanel');
+
+const prompt=`
+Create clear, complete, student-friendly study notes for Project Spark.
+
+Student name: ${name}
+Class: ${studentClass}
+Board / study material: ${board}
+Subject: ${subject}
+Chapter: ${chapter}
+Subtopic: ${subtopic||'Not specified'}
+Topic: ${topic}
+Language: ${language}
+
+Write well-organised notes suitable for the selected class.
+
+Include:
+1. A clear topic heading.
+2. A simple introduction.
+3. Important definitions and explanations.
+4. Key points in bullet form.
+5. Examples wherever useful.
+6. Important facts, formulas or dates if relevant.
+7. A short summary.
+8. Five important questions with answers.
+
+Use simple language suitable for the student's class.
+Use the requested language throughout.
+Do not claim these are exact textbook notes because no textbook pages were provided.
+If a board-specific syllabus detail is uncertain, say so instead of inventing it.
+Use readable headings and plain text formatting.
+`;
+
+button.disabled=true;
+button.textContent='Generating Notes...';
+
+status.classList.remove('hidden');
+status.textContent='⚡ AI is preparing your notes. Please wait...';
+
+panel.classList.add('hidden');
+
+try{
+
+const response=await fetch('/api/ask',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+question:prompt,
+subject:subject,
+language:language,
+history:[]
+})
+});
+
+const data=await response.json();
+
+if(!response.ok){
+throw new Error(data.details||data.error||'Notes generation failed');
+}
+
+if(!data.answer){
+throw new Error('AI did not return notes.');
+}
+
+latestGeneratedNotes=data.answer;
+
+document.getElementById('generatedNotesHeading').textContent=chapter+' — '+topic;
+
+document.getElementById('generatedNotesMeta').textContent=
+name+' • '+studentClass+' • '+board+' • '+subject+' • '+language;
+
+document.getElementById('generatedNotesContent').textContent=data.answer;
+
+status.classList.add('hidden');
+panel.classList.remove('hidden');
+
+panel.scrollIntoView({behavior:'smooth',block:'start'});
+
+}catch(error){
+
+status.textContent='⚠️ '+error.message;
+
+}finally{
+
+button.disabled=false;
+button.textContent='✨ Generate Complete Notes';
+
+}
+}
+
+/* DOWNLOAD NOTES AS PDF */
+
+function downloadNotesPDF(){
+
+if(!latestGeneratedNotes){
+alert('Please generate notes first.');
+return;
+}
+
+window.print();
+
+}
+
+/* SAVE GENERATED NOTES */
+
+function saveGeneratedNotes(){
+
+if(!latestGeneratedNotes){
+alert('Please generate notes first.');
 return;
 }
 
 const notes=JSON.parse(localStorage.getItem('sparkNotes')||'[]');
-notes.push({title,note});
+
+notes.unshift({
+title:document.getElementById('generatedNotesHeading').textContent,
+note:latestGeneratedNotes,
+meta:document.getElementById('generatedNotesMeta').textContent
+});
+
 localStorage.setItem('sparkNotes',JSON.stringify(notes));
 
-document.getElementById('title').value='';
-document.getElementById('note').value='';
 displayNotes();
+
+alert('Notes saved successfully!');
+
 }
 
+/* DISPLAY SAVED NOTES */
+
 function displayNotes(){
+
 const notes=JSON.parse(localStorage.getItem('sparkNotes')||'[]');
 const list=document.getElementById('notesList');
+
 list.innerHTML='';
 
+if(notes.length===0){
+list.textContent='No saved notes yet.';
+return;
+}
+
 notes.forEach((n,i)=>{
+
 const div=document.createElement('div');
 div.className='answer';
 
 const h=document.createElement('h3');
-h.textContent=n.title;
+h.textContent=n.title||'Saved Note';
+
+const meta=document.createElement('p');
+meta.className='notes-meta';
+meta.textContent=n.meta||'';
 
 const p=document.createElement('p');
 p.textContent=n.note;
@@ -661,15 +955,25 @@ const b=document.createElement('button');
 b.textContent='Delete';
 
 b.onclick=()=>{
-notes.splice(i,1);
-localStorage.setItem('sparkNotes',JSON.stringify(notes));
+
+const updated=JSON.parse(localStorage.getItem('sparkNotes')||'[]');
+
+updated.splice(i,1);
+
+localStorage.setItem('sparkNotes',JSON.stringify(updated));
+
 displayNotes();
+
 };
 
-div.append(h,p,b);
+div.append(h,meta,p,b);
 list.appendChild(div);
+
 });
+
 }
+
 </script>
+
 </body>
 </html>
