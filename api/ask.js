@@ -1,18 +1,14 @@
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed"
-    });
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
-    const { question, subject, language } = req.body || {};
+    const { question, subject, language, history = [] } = req.body || {};
 
     if (!question || !question.trim()) {
-      return res.status(400).json({
-        error: "Question is required"
-      });
+      return res.status(400).json({ error: "Question is required" });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
@@ -23,6 +19,28 @@ export default async function handler(req, res) {
       });
     }
 
+    // Keep only the latest 12 previous messages
+    const safeHistory = Array.isArray(history)
+      ? history.slice(-12)
+          .filter(msg =>
+            msg &&
+            ["user", "model"].includes(msg.role) &&
+            typeof msg.text === "string"
+          )
+          .map(msg => ({
+            role: msg.role,
+            parts: [{ text: msg.text.slice(0, 4000) }]
+          }))
+      : [];
+
+    const contents = [
+      ...safeHistory,
+      {
+        role: "user",
+        parts: [{ text: question.trim() }]
+      }
+    ];
+
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
       {
@@ -32,26 +50,20 @@ export default async function handler(req, res) {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                {
-                  text: `You are Project Spark, a friendly AI school tutor.
-
-Teach students from classes 2 to 10.
+          systemInstruction: {
+            parts: [{
+              text: `You are Project Spark, a friendly AI school tutor for classes 2 to 10.
 
 Subject: ${subject || "General"}
-Language: ${language || "English"}
+Preferred language: ${language || "English"}
 
-Explain concepts in simple language.
-Give examples.
-Use step-by-step explanations.
-
-Student question: ${question}`
-                }
-              ]
-            }
-          ]
+Remember the previous messages in this conversation.
+Answer follow-up questions using the conversation context.
+Explain in simple language with examples and step-by-step explanations.
+Be friendly, clear and educational.`
+            }]
+          },
+          contents
         })
       }
     );
@@ -66,21 +78,17 @@ Student question: ${question}`
       });
     }
 
-    const answer =
-      data.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "")
-        .join("\n");
+    const answer = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("\n");
 
     if (!answer) {
       return res.status(502).json({
-        error: "Gemini returned an empty answer",
-        details: data.candidates?.[0]?.finishReason || "No answer available"
+        error: "Gemini returned an empty answer"
       });
     }
 
-    return res.status(200).json({
-      answer
-    });
+    return res.status(200).json({ answer });
 
   } catch (error) {
     console.error("Project Spark Error:", error);
@@ -91,3 +99,4 @@ Student question: ${question}`
     });
   }
 }
+
