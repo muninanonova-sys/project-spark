@@ -1,12 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Spark – AI Tutor for CBSE & ICSE Students</title>
-<meta name="description" content="Project Spark AI learning platform for Classes 2 to 10.">
-<meta name="robots" content="index, follow">
-
+<title>Project Spark – AI Tutor</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d20;color:white;font-family:Arial}
@@ -29,6 +27,9 @@ textarea{min-height:90px;resize:vertical}
 .chat-controls{display:flex;gap:8px;align-items:center}
 .chat-controls textarea{flex:1;margin:0}
 .chat-controls button{min-width:90px}
+#micButton{min-width:52px;padding:12px;font-size:19px;background:#168b9e}
+#micButton.listening{background:#c0395b}
+#voiceStatus{font-size:13px;color:#a9caff;min-height:18px;margin:8px 2px}
 .answer{background:#233657;padding:18px;border-radius:12px;margin-top:15px;white-space:pre-wrap;line-height:1.6}
 .quiz-question{background:#0c1730;padding:18px;border-radius:13px;margin:18px 0;border:1px solid #34466b}
 .quiz-option{display:flex;align-items:center;gap:10px;background:#263653;padding:12px;margin:9px 0;border-radius:9px;cursor:pointer}
@@ -37,31 +38,27 @@ textarea{min-height:90px;resize:vertical}
 .difficulty{font-size:12px;color:#65d9ff;font-weight:bold}
 .quiz-explanation{background:#233657;padding:12px;border-radius:9px;margin-top:12px;line-height:1.5}
 #quizResult{padding:18px;background:#14213d;border-radius:12px;margin-top:18px}
-
 .notes-result{background:#0c1730;border:1px solid #34466b;border-radius:13px;padding:20px;margin-top:18px;line-height:1.7}
 .notes-result h3{color:#65d9ff}
 .notes-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 .notes-meta{color:#a9caff;font-size:13px;margin:8px 0 16px}
-
 @media(max-width:600px){
- main{padding:10px}
- header{padding:12px}
- .chat-window{height:55vh}
- .message{max-width:95%}
- .chat-controls{flex-wrap:wrap}
- .chat-controls button{width:100%}
+main{padding:10px}
+header{padding:12px}
+.chat-window{height:55vh}
+.message{max-width:95%}
+.chat-controls{flex-wrap:wrap}
+.chat-controls button{width:100%}
 }
-
 @media print{
- body{background:white!important;color:black!important}
- body *{visibility:hidden!important}
- #notesPaper,#notesPaper *{visibility:visible!important}
- #notesPaper{position:absolute;left:0;top:0;width:100%;background:white!important;color:black!important;padding:24px}
- #notesPaper h2,#notesPaper h3{color:black!important}
+body{background:white!important;color:black!important}
+body *{visibility:hidden!important}
+#notesPaper,#notesPaper *{visibility:visible!important}
+#notesPaper{position:absolute;left:0;top:0;width:100%;background:white!important;color:black!important;padding:24px}
+#notesPaper h2,#notesPaper h3{color:black!important}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -76,14 +73,12 @@ textarea{min-height:90px;resize:vertical}
 
 <main>
 
-<!-- HOME -->
 <section id="home">
 <div class="hero">
 <h1>Welcome to Project Spark! ⚡</h1>
 <p>Your personal AI learning companion.</p>
 <button onclick="show('tutor')">Start Learning</button>
 </div>
-
 <div class="panel">
 <h2>Select Your Class</h2>
 <select id="class">
@@ -97,47 +92,24 @@ textarea{min-height:90px;resize:vertical}
 <option>CBSE</option><option>ICSE</option>
 </select>
 </div>
-
 <div class="cards">
-<div class="card">
-<h3>🤖 AI Tutor</h3>
-<p>Learn with AI.</p>
-<button onclick="show('tutor')">Open</button>
-</div>
-
-<div class="card">
-<h3>📝 AI Quiz</h3>
-<p>Create quizzes on any topic.</p>
-<button onclick="show('quiz')">Open</button>
-</div>
-
-<div class="card">
-<h3>📒 Notes</h3>
-<p>Generate and save study notes.</p>
-<button onclick="show('notes')">Open</button>
-</div>
+<div class="card"><h3>🤖 AI Tutor</h3><p>Learn with AI.</p><button onclick="show('tutor')">Open</button></div>
+<div class="card"><h3>📝 AI Quiz</h3><p>Create quizzes on any topic.</p><button onclick="show('quiz')">Open</button></div>
+<div class="card"><h3>📒 Notes</h3><p>Generate and save study notes.</p><button onclick="show('notes')">Open</button></div>
 </div>
 </section>
 
-<!-- AI TUTOR -->
 <section id="tutor" class="hidden">
 <div class="panel">
 <h2>🤖 Project Spark AI Tutor</h2>
-
 <select id="subject">
-<option>Science</option>
-<option>Mathematics</option>
-<option>English</option>
-<option>Hindi</option>
-<option>Social Science</option>
-<option>Computer</option>
+<option>Science</option><option>Mathematics</option>
+<option>English</option><option>Hindi</option>
+<option>Social Science</option><option>Computer</option>
 <option>Sanskrit</option>
 </select>
-
 <select id="language">
-<option>English</option>
-<option>Hindi</option>
-<option>Hinglish</option>
+<option>English</option><option>Hindi</option><option>Hinglish</option>
 </select>
 
 <div id="chatMessages" class="chat-window">
@@ -148,259 +120,159 @@ Hello! 👋 I'm your AI tutor. Ask me anything!
 </div>
 
 <div class="chat-controls">
-<textarea id="question" placeholder="Type your question..."></textarea>
+<textarea id="question" placeholder="Type or speak your question..."></textarea>
+<button id="micButton" type="button" onclick="toggleVoiceInput()" title="Speak your question">🎙️</button>
 <button id="sendButton" onclick="askAI()">Send ➤</button>
 </div>
-
+<div id="voiceStatus" aria-live="polite">Tap the microphone to speak.</div>
 <button onclick="newChat()">＋ New Chat</button>
 </div>
 </section>
 
-<!-- AI QUIZ -->
 <section id="quiz" class="hidden">
 <div class="panel">
 <h2>⚡ AI Quiz Generator</h2>
 <p>Create a personalised quiz on any topic!</p>
-
 <label>Student Name</label>
 <input id="studentName" placeholder="Enter your name">
-
 <label>Select Class</label>
 <select id="quizClass">
-<option>Class 2</option><option>Class 3</option>
-<option>Class 4</option><option>Class 5</option>
-<option>Class 6</option><option>Class 7</option>
-<option>Class 8</option><option>Class 9</option>
-<option>Class 10</option>
+<option>Class 2</option><option>Class 3</option><option>Class 4</option>
+<option>Class 5</option><option>Class 6</option><option>Class 7</option>
+<option>Class 8</option><option>Class 9</option><option>Class 10</option>
 </select>
-
 <label>Select Subject</label>
 <select id="quizSubject">
 <optgroup label="Science">
-<option>General Science</option>
-<option>Physics</option>
-<option>Chemistry</option>
-<option>Biology</option>
-<option>Environmental Science</option>
+<option>General Science</option><option>Physics</option><option>Chemistry</option>
+<option>Biology</option><option>Environmental Science</option>
 </optgroup>
-
 <optgroup label="Mathematics">
-<option>Mathematics</option>
-<option>Algebra</option>
-<option>Geometry</option>
-<option>Fractions</option>
-<option>Trigonometry</option>
-<option>Statistics</option>
+<option>Mathematics</option><option>Algebra</option><option>Geometry</option>
+<option>Fractions</option><option>Trigonometry</option><option>Statistics</option>
 </optgroup>
-
 <optgroup label="Languages">
-<option>English</option>
-<option>Hindi</option>
-<option>Sanskrit</option>
-<option>French</option>
-<option>Other Languages</option>
+<option>English</option><option>Hindi</option><option>Sanskrit</option>
+<option>French</option><option>Other Languages</option>
 </optgroup>
-
 <optgroup label="Social Studies">
-<option>Social Science</option>
-<option>History</option>
-<option>Geography</option>
-<option>Civics</option>
-<option>Political Science</option>
-<option>Economics</option>
+<option>Social Science</option><option>History</option><option>Geography</option>
+<option>Civics</option><option>Political Science</option><option>Economics</option>
 </optgroup>
-
 <optgroup label="Computer">
-<option>Computer Science</option>
-<option>Coding</option>
-<option>Artificial Intelligence</option>
-<option>Robotics</option>
+<option>Computer Science</option><option>Coding</option>
+<option>Artificial Intelligence</option><option>Robotics</option>
 <option>Cyber Safety</option>
 </optgroup>
-
 <optgroup label="Other Subjects">
-<option>General Knowledge</option>
-<option>Current Affairs</option>
-<option>Entrepreneurship</option>
-<option>Art and Drawing</option>
-<option>Other</option>
-<option>Agriculture</option>
-<option>Business Studies</option>
+<option>General Knowledge</option><option>Current Affairs</option>
+<option>Entrepreneurship</option><option>Art and Drawing</option>
+<option>Other</option><option>Agriculture</option><option>Business Studies</option>
 </optgroup>
 </select>
-
 <label>Enter Topic Title</label>
 <input id="quizTopic" placeholder="Example: Photosynthesis, Fractions, Mughal Empire">
-
 <label>Quiz Language</label>
 <select id="quizLanguage">
-<option>English</option>
-<option>Hindi</option>
-<option>Hinglish</option>
+<option>English</option><option>Hindi</option><option>Hinglish</option>
 </select>
-
 <p><b>Number of Questions:</b> 10</p>
 <p><b>Difficulty:</b> Easy → Medium → Hard</p>
 <p><b>Question Type:</b> Multiple Choice (4 options)</p>
-
-<button id="generateQuizButton" onclick="generateQuiz()">
-✨ Generate My Quiz
-</button>
-
+<button id="generateQuizButton" onclick="generateQuiz()">✨ Generate My Quiz</button>
 <div id="quizStatus" class="answer hidden"></div>
 </div>
-
 <div id="quizArea" class="panel hidden">
 <h2 id="quizHeading">Your Quiz</h2>
 <div id="quizQuestions"></div>
-
-<button id="submitQuizButton" onclick="submitQuiz()">
-Submit Quiz
-</button>
-
+<button id="submitQuizButton" onclick="submitQuiz()">Submit Quiz</button>
 <div id="quizResult" class="hidden"></div>
-<button id="retryQuizButton" class="hidden" onclick="resetQuiz()">
-Create Another Quiz
-</button>
+<button id="retryQuizButton" class="hidden" onclick="resetQuiz()">Create Another Quiz</button>
 </div>
 </section>
 
-<!-- AI NOTES GENERATOR -->
 <section id="notes" class="hidden">
-
 <div class="panel">
 <h2>📒 AI Notes Generator</h2>
 <p>Create easy-to-understand study notes for your class and subject.</p>
-
 <label>Student Name</label>
 <input id="notesStudentName" placeholder="Enter your name">
-
 <label>Select Class</label>
 <select id="notesClass">
-<option>Class 2</option><option>Class 3</option>
-<option>Class 4</option><option>Class 5</option>
-<option>Class 6</option><option>Class 7</option>
-<option>Class 8</option><option>Class 9</option>
-<option>Class 10</option>
+<option>Class 2</option><option>Class 3</option><option>Class 4</option>
+<option>Class 5</option><option>Class 6</option><option>Class 7</option>
+<option>Class 8</option><option>Class 9</option><option>Class 10</option>
 </select>
-
 <label>Board / Study Material</label>
 <select id="notesBoard">
-<option>NCERT</option>
-<option>CBSE</option>
-<option>ICSE</option>
-<option>School Textbook</option>
-<option>Other</option>
+<option>NCERT</option><option>CBSE</option><option>ICSE</option>
+<option>School Textbook</option><option>Other</option>
 </select>
-
 <label>Select Subject</label>
 <select id="notesSubject">
-
 <optgroup label="Science">
-<option>General Science</option>
-<option>Physics</option>
-<option>Chemistry</option>
-<option>Biology</option>
-<option>Environmental Science</option>
+<option>General Science</option><option>Physics</option><option>Chemistry</option>
+<option>Biology</option><option>Environmental Science</option>
 </optgroup>
-
 <optgroup label="Mathematics">
-<option>Mathematics</option>
-<option>Algebra</option>
-<option>Geometry</option>
-<option>Fractions</option>
-<option>Trigonometry</option>
-<option>Statistics</option>
+<option>Mathematics</option><option>Algebra</option><option>Geometry</option>
+<option>Fractions</option><option>Trigonometry</option><option>Statistics</option>
 </optgroup>
-
 <optgroup label="Languages">
-<option>English</option>
-<option>Hindi</option>
-<option>Sanskrit</option>
-<option>French</option>
-<option>Other Languages</option>
+<option>English</option><option>Hindi</option><option>Sanskrit</option>
+<option>French</option><option>Other Languages</option>
 </optgroup>
-
 <optgroup label="Social Studies">
-<option>Social Science</option>
-<option>History</option>
-<option>Geography</option>
-<option>Civics</option>
-<option>Political Science</option>
-<option>Economics</option>
+<option>Social Science</option><option>History</option><option>Geography</option>
+<option>Civics</option><option>Political Science</option><option>Economics</option>
 </optgroup>
-
 <optgroup label="Computer">
-<option>Computer Science</option>
-<option>Coding</option>
-<option>Artificial Intelligence</option>
-<option>Robotics</option>
+<option>Computer Science</option><option>Coding</option>
+<option>Artificial Intelligence</option><option>Robotics</option>
 <option>Cyber Safety</option>
 </optgroup>
-
 <optgroup label="Other Subjects">
-<option>General Knowledge</option>
-<option>Current Affairs</option>
-<option>Entrepreneurship</option>
-<option>Art and Drawing</option>
-<option>Agriculture</option>
-<option>Business Studies</option>
-<option>Other</option>
+<option>General Knowledge</option><option>Current Affairs</option>
+<option>Entrepreneurship</option><option>Art and Drawing</option>
+<option>Agriculture</option><option>Business Studies</option><option>Other</option>
 </optgroup>
-
 </select>
-
 <label>Chapter Title</label>
 <input id="notesChapter" placeholder="Enter chapter name">
-
 <label>Subtopic (optional)</label>
 <input id="notesSubtopic" placeholder="Enter subtopic">
-
 <label>Topic Title</label>
 <input id="notesTopic" placeholder="What topic do you want notes on?">
-
 <label>Notes Language</label>
 <select id="notesLanguage">
-<option>English</option>
-<option>Hindi</option>
-<option>Hinglish</option>
+<option>English</option><option>Hindi</option><option>Hinglish</option>
 </select>
-
-<button id="generateNotesButton" onclick="generateNotes()">
-✨ Generate Complete Notes
-</button>
-
+<button id="generateNotesButton" onclick="generateNotes()">✨ Generate Complete Notes</button>
 <div id="notesStatus" class="answer hidden"></div>
 </div>
 
 <div id="generatedNotesPanel" class="panel hidden">
-
 <div id="notesPaper" class="notes-result">
 <h2 id="generatedNotesHeading">Your Study Notes</h2>
 <div id="generatedNotesMeta" class="notes-meta"></div>
 <div id="generatedNotesContent"></div>
 </div>
-
 <div class="notes-actions">
 <button onclick="downloadNotesPDF()">📄 Download Notes as PDF</button>
 <button onclick="saveGeneratedNotes()">💾 Save Notes</button>
 </div>
-
 </div>
 
 <div class="panel">
 <h2>📚 My Saved Notes</h2>
 <div id="notesList"></div>
 </div>
-
 </section>
 
 </main>
 
 <script>
-
 /* NAVIGATION */
-
 let chatHistory=[];
 let isSending=false;
 
@@ -409,45 +281,36 @@ function show(id){
 document.getElementById(x).classList.add('hidden');
 });
 document.getElementById(id).classList.remove('hidden');
-if(id==='notes') displayNotes();
+if(id==='notes')displayNotes();
 }
 
-/* AI TUTOR */
-
+/* CHAT MESSAGES */
 function addMessage(role,text){
 const chat=document.getElementById('chatMessages');
 const message=document.createElement('div');
 message.className='message '+(role==='user'?'user-message':'ai-message');
-
 const label=document.createElement('div');
 label.className='message-label';
 label.textContent=role==='user'?'YOU':'PROJECT SPARK AI';
-
 const content=document.createElement('div');
 content.textContent=text;
-
 message.append(label,content);
 chat.appendChild(message);
 chat.scrollTop=chat.scrollHeight;
 return message;
 }
 
+/* AI CHAT */
 async function askAI(){
 if(isSending)return;
-
 const questionBox=document.getElementById('question');
 const sendButton=document.getElementById('sendButton');
 const question=questionBox.value.trim();
-
-if(!question){
-alert('Please enter a question');
-return;
-}
+if(!question){alert('Please enter a question');return;}
 
 const previousHistory=[...chatHistory];
 addMessage('user',question);
 questionBox.value='';
-
 const loadingMessage=addMessage('model','⚡ AI is thinking...');
 isSending=true;
 sendButton.disabled=true;
@@ -464,21 +327,11 @@ language:document.getElementById('language').value,
 history:previousHistory
 })
 });
-
 const data=await response.json();
-
-if(!response.ok){
-throw new Error(data.details||data.error||'AI connection failed');
-}
+if(!response.ok)throw new Error(data.details||data.error||'AI connection failed');
 if(!data.answer)throw new Error('No answer received');
-
 loadingMessage.lastChild.textContent=data.answer;
-
-chatHistory.push(
-{role:'user',text:question},
-{role:'model',text:data.answer}
-);
-
+chatHistory.push({role:'user',text:question},{role:'model',text:data.answer});
 }catch(error){
 loadingMessage.lastChild.textContent='Connection Error: '+error.message;
 }finally{
@@ -497,6 +350,65 @@ chat.innerHTML='';
 addMessage('model',"Hello! 👋 I'm your AI tutor. What would you like to learn today?");
 }
 
+/* MICROPHONE VOICE INPUT */
+let speechRecognition=null;
+let isListening=false;
+
+function toggleVoiceInput(){
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const status=document.getElementById('voiceStatus');
+const micButton=document.getElementById('micButton');
+
+if(!SpeechRecognition){
+status.textContent='Voice input is not supported. Please use Chrome or Edge.';
+return;
+}
+
+if(isListening){
+if(speechRecognition)speechRecognition.stop();
+return;
+}
+
+speechRecognition=new SpeechRecognition();
+const selectedLanguage=document.getElementById('language').value;
+speechRecognition.lang=selectedLanguage==='Hindi'?'hi-IN':'en-IN';
+speechRecognition.continuous=false;
+speechRecognition.interimResults=true;
+
+speechRecognition.onstart=()=>{
+isListening=true;
+micButton.classList.add('listening');
+micButton.textContent='⏹️';
+status.textContent='Listening... Speak now.';
+};
+
+speechRecognition.onresult=(event)=>{
+let transcript='';
+for(let i=0;i<event.results.length;i++){
+transcript+=event.results[i][0].transcript;
+}
+document.getElementById('question').value=transcript;
+};
+
+speechRecognition.onerror=(event)=>{
+status.textContent=event.error==='not-allowed'
+?'Microphone permission denied. Allow microphone access.'
+:'Voice input error: '+event.error;
+};
+
+speechRecognition.onend=()=>{
+isListening=false;
+micButton.classList.remove('listening');
+micButton.textContent='🎙️';
+status.textContent=document.getElementById('question').value.trim()
+?'Voice captured! Press Send to ask AI.'
+:'Tap the microphone to speak.';
+};
+
+try{speechRecognition.start();}
+catch(error){status.textContent='Could not start microphone. Try again.';}
+}
+
 document.getElementById('question').addEventListener('keydown',function(event){
 if(event.key==='Enter'&&!event.shiftKey){
 event.preventDefault();
@@ -505,7 +417,6 @@ askAI();
 });
 
 /* AI QUIZ GENERATOR */
-
 let currentQuiz=[];
 let quizSubmitted=false;
 
@@ -533,41 +444,22 @@ currentQuiz=[];
 
 const prompt=`
 Create a school quiz for Project Spark.
-
 Student: ${name}
 Class: ${studentClass}
 Subject: ${subject}
 Topic: ${topic}
 Language: ${language}
-
-Generate EXACTLY 10 multiple-choice questions about this topic.
-
-Difficulty:
+Generate EXACTLY 10 multiple-choice questions.
 Questions 1, 2, 3 = Easy.
 Questions 4, 5, 6, 7 = Medium.
 Questions 8, 9, 10 = Hard.
-
 Every question must have exactly 4 options.
 There must be only ONE correct option per question.
 Questions must be suitable for the selected class.
 Do not repeat questions.
-Use the requested language for questions, options and explanations.
-
-Return ONLY valid JSON. Do not use markdown or code fences.
-Use this exact format:
-
-{
- "questions": [
-  {
-   "question": "Question text",
-   "options": ["Option A","Option B","Option C","Option D"],
-   "answerIndex": 0,
-   "difficulty": "Easy",
-   "explanation": "Short explanation"
-  }
- ]
-}
-
+Use the requested language.
+Return ONLY valid JSON in this format:
+{"questions":[{"question":"Question text","options":["A","B","C","D"],"answerIndex":0,"difficulty":"Easy","explanation":"Short explanation"}]}
 answerIndex must be 0, 1, 2 or 3.
 Return exactly 10 questions.
 `;
@@ -576,55 +468,33 @@ try{
 const response=await fetch('/api/ask',{
 method:'POST',
 headers:{'Content-Type':'application/json'},
-body:JSON.stringify({
-question:prompt,
-subject:subject,
-language:language,
-history:[]
-})
+body:JSON.stringify({question:prompt,subject:subject,language:language,history:[]})
 });
-
 const data=await response.json();
-
-if(!response.ok){
-throw new Error(data.details||data.error||'Quiz generation failed');
-}
+if(!response.ok)throw new Error(data.details||data.error||'Quiz generation failed');
 if(!data.answer)throw new Error('AI did not return quiz questions.');
 
 let cleaned=data.answer.trim();
 cleaned=cleaned.replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
-
 const first=cleaned.indexOf('{');
 const last=cleaned.lastIndexOf('}');
-
-if(first===-1||last===-1)throw new Error('AI returned an invalid quiz format.');
+if(first===-1||last===-1)throw new Error('Invalid quiz format.');
 
 const parsed=JSON.parse(cleaned.substring(first,last+1));
-
-if(!Array.isArray(parsed.questions)||parsed.questions.length!==10){
-throw new Error('AI must generate exactly 10 questions. Please try again.');
-}
+if(!Array.isArray(parsed.questions)||parsed.questions.length!==10)
+throw new Error('AI must generate exactly 10 questions.');
 
 currentQuiz=parsed.questions;
-
 currentQuiz.forEach(q=>{
-if(
-typeof q.question!=='string'||
-!Array.isArray(q.options)||
-q.options.length!==4||
-!Number.isInteger(q.answerIndex)||
-q.answerIndex<0||
-q.answerIndex>3
-){
-throw new Error('Some quiz questions are incomplete. Please generate again.');
+if(typeof q.question!=='string'||!Array.isArray(q.options)||q.options.length!==4||
+!Number.isInteger(q.answerIndex)||q.answerIndex<0||q.answerIndex>3){
+throw new Error('Some quiz questions are incomplete.');
 }
 });
 
 renderQuiz(name,subject,topic);
-
 status.classList.add('hidden');
 area.classList.remove('hidden');
-
 }catch(error){
 status.textContent='⚠️ '+error.message;
 }finally{
@@ -633,40 +503,31 @@ button.textContent='✨ Generate My Quiz';
 }
 }
 
-/* DISPLAY QUESTIONS */
-
 function renderQuiz(name,subject,topic){
 const heading=document.getElementById('quizHeading');
 const container=document.getElementById('quizQuestions');
-
 heading.textContent=name+"'s Quiz: "+topic+" ("+subject+")";
 container.innerHTML='';
 
 currentQuiz.forEach((q,index)=>{
 const card=document.createElement('div');
 card.className='quiz-question';
-
 const difficulty=document.createElement('div');
 difficulty.className='difficulty';
 difficulty.textContent='QUESTION '+(index+1)+' OF 10 • '+q.difficulty;
-
 const title=document.createElement('h3');
 title.textContent=q.question;
-
 card.append(difficulty,title);
 
 q.options.forEach((option,i)=>{
 const label=document.createElement('label');
 label.className='quiz-option';
-
 const radio=document.createElement('input');
 radio.type='radio';
 radio.name='question'+index;
 radio.value=i;
-
 const span=document.createElement('span');
 span.textContent=String.fromCharCode(65+i)+'. '+option;
-
 label.append(radio,span);
 card.appendChild(label);
 });
@@ -674,7 +535,6 @@ card.appendChild(label);
 const explanation=document.createElement('div');
 explanation.className='quiz-explanation hidden';
 explanation.id='explanation'+index;
-
 card.appendChild(explanation);
 container.appendChild(card);
 });
@@ -684,73 +544,41 @@ document.getElementById('submitQuizButton').classList.remove('hidden');
 document.getElementById('retryQuizButton').classList.add('hidden');
 }
 
-/* SUBMIT QUIZ */
-
 function submitQuiz(){
 if(quizSubmitted)return;
-
-let score=0;
 let unanswered=0;
-
 currentQuiz.forEach((q,index)=>{
 const selected=document.querySelector('input[name="question'+index+'"]:checked');
-
-if(!selected){
-unanswered++;
-}else if(Number(selected.value)===q.answerIndex){
-score++;
-}
+if(!selected)unanswered++;
 });
-
-if(unanswered>0){
-alert('Please answer all 10 questions before submitting.');
-return;
-}
+if(unanswered>0){alert('Please answer all 10 questions.');return;}
 
 quizSubmitted=true;
+let score=0;
 
 currentQuiz.forEach((q,index)=>{
 const selected=document.querySelector('input[name="question'+index+'"]:checked');
-const selectedValue=Number(selected.value);
-const correct=selectedValue===q.answerIndex;
-
+const correct=Number(selected.value)===q.answerIndex;
 if(correct)score++;
 
-document.querySelectorAll('input[name="question'+index+'"]').forEach(input=>{
-input.disabled=true;
-});
-
+document.querySelectorAll('input[name="question'+index+'"]').forEach(input=>input.disabled=true);
 const explanation=document.getElementById('explanation'+index);
 explanation.classList.remove('hidden');
-
-explanation.textContent=
-(correct?'✅ Correct! ':'❌ Incorrect. ')+
-'Correct answer: '+q.options[q.answerIndex]+
-'. '+(q.explanation||'');
-});
-
-// Recalculate score correctly
-score=0;
-currentQuiz.forEach((q,index)=>{
-const selected=document.querySelector('input[name="question'+index+'"]:checked');
-if(selected&&Number(selected.value)===q.answerIndex)score++;
+explanation.textContent=(correct?'✅ Correct! ':'❌ Incorrect. ')+
+'Correct answer: '+q.options[q.answerIndex]+'. '+(q.explanation||'');
 });
 
 const percentage=score*10;
 const result=document.getElementById('quizResult');
 result.classList.remove('hidden');
-
 let message='Keep practising! You can improve with every quiz.';
 if(score>=9)message='Excellent work! 🌟';
 else if(score>=7)message='Great job! 🎉';
 else if(score>=5)message='Good effort! Keep learning.';
 
-result.textContent=
-'🎓 Quiz Completed! Your Score: '+score+'/10 ('+percentage+'%). '+message;
-
+result.textContent='🎓 Quiz Completed! Your Score: '+score+'/10 ('+percentage+'%). '+message;
 document.getElementById('submitQuizButton').classList.add('hidden');
 document.getElementById('retryQuizButton').classList.remove('hidden');
-
 result.scrollIntoView({behavior:'smooth',block:'center'});
 }
 
@@ -763,11 +591,9 @@ quizSubmitted=false;
 }
 
 /* AI NOTES GENERATOR */
-
 let latestGeneratedNotes='';
 
 async function generateNotes(){
-
 const name=document.getElementById('notesStudentName').value.trim();
 const studentClass=document.getElementById('notesClass').value;
 const board=document.getElementById('notesBoard').value;
@@ -777,20 +603,9 @@ const subtopic=document.getElementById('notesSubtopic').value.trim();
 const topic=document.getElementById('notesTopic').value.trim();
 const language=document.getElementById('notesLanguage').value;
 
-if(!name){
-alert('Please enter your name.');
-return;
-}
-
-if(!chapter){
-alert('Please enter the chapter title.');
-return;
-}
-
-if(!topic){
-alert('Please enter the topic title.');
-return;
-}
+if(!name){alert('Please enter your name.');return;}
+if(!chapter){alert('Please enter the chapter title.');return;}
+if(!topic){alert('Please enter the topic title.');return;}
 
 const button=document.getElementById('generateNotesButton');
 const status=document.getElementById('notesStatus');
@@ -798,7 +613,6 @@ const panel=document.getElementById('generatedNotesPanel');
 
 const prompt=`
 Create clear, complete, student-friendly study notes for Project Spark.
-
 Student name: ${name}
 Class: ${studentClass}
 Board / study material: ${board}
@@ -807,9 +621,6 @@ Chapter: ${chapter}
 Subtopic: ${subtopic||'Not specified'}
 Topic: ${topic}
 Language: ${language}
-
-Write well-organised notes suitable for the selected class.
-
 Include:
 1. A clear topic heading.
 2. A simple introduction.
@@ -819,161 +630,89 @@ Include:
 6. Important facts, formulas or dates if relevant.
 7. A short summary.
 8. Five important questions with answers.
-
 Use simple language suitable for the student's class.
-Use the requested language throughout.
-Do not claim these are exact textbook notes because no textbook pages were provided.
-If a board-specific syllabus detail is uncertain, say so instead of inventing it.
-Use readable headings and plain text formatting.
+Do not claim these are exact textbook notes without textbook pages.
 `;
 
 button.disabled=true;
 button.textContent='Generating Notes...';
-
 status.classList.remove('hidden');
 status.textContent='⚡ AI is preparing your notes. Please wait...';
-
 panel.classList.add('hidden');
 
 try{
-
 const response=await fetch('/api/ask',{
 method:'POST',
 headers:{'Content-Type':'application/json'},
-body:JSON.stringify({
-question:prompt,
-subject:subject,
-language:language,
-history:[]
-})
+body:JSON.stringify({question:prompt,subject:subject,language:language,history:[]})
 });
-
 const data=await response.json();
-
-if(!response.ok){
-throw new Error(data.details||data.error||'Notes generation failed');
-}
-
-if(!data.answer){
-throw new Error('AI did not return notes.');
-}
+if(!response.ok)throw new Error(data.details||data.error||'Notes generation failed');
+if(!data.answer)throw new Error('AI did not return notes.');
 
 latestGeneratedNotes=data.answer;
-
 document.getElementById('generatedNotesHeading').textContent=chapter+' — '+topic;
-
 document.getElementById('generatedNotesMeta').textContent=
 name+' • '+studentClass+' • '+board+' • '+subject+' • '+language;
-
 document.getElementById('generatedNotesContent').textContent=data.answer;
-
 status.classList.add('hidden');
 panel.classList.remove('hidden');
-
 panel.scrollIntoView({behavior:'smooth',block:'start'});
-
 }catch(error){
-
 status.textContent='⚠️ '+error.message;
-
 }finally{
-
 button.disabled=false;
 button.textContent='✨ Generate Complete Notes';
-
 }
 }
-
-/* DOWNLOAD NOTES AS PDF */
 
 function downloadNotesPDF(){
-
-if(!latestGeneratedNotes){
-alert('Please generate notes first.');
-return;
-}
-
+if(!latestGeneratedNotes){alert('Please generate notes first.');return;}
 window.print();
-
 }
-
-/* SAVE GENERATED NOTES */
 
 function saveGeneratedNotes(){
-
-if(!latestGeneratedNotes){
-alert('Please generate notes first.');
-return;
-}
-
+if(!latestGeneratedNotes){alert('Please generate notes first.');return;}
 const notes=JSON.parse(localStorage.getItem('sparkNotes')||'[]');
-
 notes.unshift({
 title:document.getElementById('generatedNotesHeading').textContent,
 note:latestGeneratedNotes,
 meta:document.getElementById('generatedNotesMeta').textContent
 });
-
 localStorage.setItem('sparkNotes',JSON.stringify(notes));
-
 displayNotes();
-
 alert('Notes saved successfully!');
-
 }
-
-/* DISPLAY SAVED NOTES */
 
 function displayNotes(){
-
 const notes=JSON.parse(localStorage.getItem('sparkNotes')||'[]');
 const list=document.getElementById('notesList');
-
 list.innerHTML='';
-
-if(notes.length===0){
-list.textContent='No saved notes yet.';
-return;
-}
+if(notes.length===0){list.textContent='No saved notes yet.';return;}
 
 notes.forEach((n,i)=>{
-
 const div=document.createElement('div');
 div.className='answer';
-
 const h=document.createElement('h3');
 h.textContent=n.title||'Saved Note';
-
 const meta=document.createElement('p');
 meta.className='notes-meta';
 meta.textContent=n.meta||'';
-
 const p=document.createElement('p');
 p.textContent=n.note;
-
 const b=document.createElement('button');
 b.textContent='Delete';
-
 b.onclick=()=>{
-
 const updated=JSON.parse(localStorage.getItem('sparkNotes')||'[]');
-
 updated.splice(i,1);
-
 localStorage.setItem('sparkNotes',JSON.stringify(updated));
-
 displayNotes();
-
 };
-
 div.append(h,meta,p,b);
 list.appendChild(div);
-
 });
-
 }
 
 </script>
-
 </body>
 </html>
