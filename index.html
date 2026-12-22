@@ -125,6 +125,14 @@ Hello! 👋 I'm your AI tutor. Ask me anything!
 <button id="sendButton" onclick="askAI()">Send ➤</button>
 </div>
 <div id="voiceStatus" aria-live="polite">Tap the microphone to speak.</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+  <button id="startVoiceCall" onclick="startVoiceCall()">
+    📞 Start Voice Chat
+  </button>
+  <button id="endVoiceCall" onclick="endVoiceCall()" disabled>
+    🔴 End Voice Chat
+  </button>
+</div>
 <button onclick="newChat()">＋ New Chat</button>
 </div>
 </section>
@@ -713,6 +721,89 @@ list.appendChild(div);
 });
 }
 
+  // PROJECT SPARK VOICE CHAT
+
+let voiceRecognition;
+let voiceActive = false;
+let voiceBusy = false;
+
+function startVoiceCall() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Please use Google Chrome for Voice Chat.");
+    return;
+  }
+
+  voiceActive = true;
+
+  voiceRecognition = new SpeechRecognition();
+  voiceRecognition.lang = "en-IN";
+  voiceRecognition.continuous = false;
+  voiceRecognition.interimResults = false;
+
+  voiceRecognition.onresult = async function(event) {
+    const spokenText = event.results[0][0].transcript;
+
+    voiceBusy = true;
+    document.getElementById("voiceStatus").textContent =
+      "You said: " + spokenText;
+
+    document.getElementById("question").value = spokenText;
+
+    await askAI();
+
+    const lastMessage = chatHistory[chatHistory.length - 1];
+
+    if (lastMessage && lastMessage.role === "model") {
+      const speech = new SpeechSynthesisUtterance(lastMessage.text);
+      speech.lang = "en-IN";
+
+      speech.onend = function() {
+        voiceBusy = false;
+        if (voiceActive) voiceRecognition.start();
+      };
+
+      speechSynthesis.speak(speech);
+    } else {
+      voiceBusy = false;
+      if (voiceActive) voiceRecognition.start();
+    }
+  };
+
+  voiceRecognition.onend = function() {
+    if (voiceActive && !voiceBusy) {
+      voiceRecognition.start();
+    }
+  };
+
+  voiceRecognition.onerror = function() {
+    document.getElementById("voiceStatus").textContent =
+      "Microphone error. Please try again.";
+  };
+
+  document.getElementById("startVoiceCall").disabled = true;
+  document.getElementById("endVoiceCall").disabled = false;
+  document.getElementById("voiceStatus").textContent =
+    "Listening... Speak now!";
+
+  voiceRecognition.start();
+}
+
+function endVoiceCall() {
+  voiceActive = false;
+  voiceBusy = false;
+
+  if (voiceRecognition) voiceRecognition.stop();
+
+  speechSynthesis.cancel();
+
+  document.getElementById("startVoiceCall").disabled = false;
+  document.getElementById("endVoiceCall").disabled = true;
+  document.getElementById("voiceStatus").textContent =
+    "Voice Chat ended.";
+}
 </script>
 </body>
 </html>
