@@ -806,5 +806,14 @@ function endVoiceCall() {
     "Voice Chat ended.";
 }
 </script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js")
+      .then(() => console.log("Project Spark ready!"))
+      .catch(error => console.log("Service Worker Error:", error));
+  });
+}
+</script>
 </body>
 </html>
