@@ -73,6 +73,28 @@ body *{visibility:hidden!important}
 </header>
 
 <main>
+  <section id="loginSection" class="panel">
+  <h2>⚡ Welcome to Project Spark</h2>
+  <p>Sign in or create your student account.</p>
+
+  <input id="authEmail" type="email"
+         placeholder="Email address">
+
+  <input id="authPassword" type="password"
+         placeholder="Password">
+
+  <button onclick="signupEmail()">Create Account</button>
+
+  <button onclick="loginEmail()">Login</button>
+
+  <hr>
+
+  <button onclick="loginGoogle()">
+    Continue with Google
+  </button>
+
+  <p id="authStatus"></p>
+</section>
 
 <section id="home">
 <div class="hero">
@@ -282,6 +304,8 @@ Hello! 👋 I'm your AI tutor. Ask me anything!
 
 <script>
 /* NAVIGATION */
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 let chatHistory=[];
 let isSending=false;
 
