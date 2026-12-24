@@ -64,7 +64,8 @@ body *{visibility:hidden!important}
 
 <header>
 <div class="logo">⚡ PROJECT SPARK</div>
-<nav>
+<nav id="appNav" class="hidden">
+  <button id="logoutButton" class="hidden" onclick="logoutSpark()">Logout</button>
 <button onclick="show('home')">Home</button>
 <button onclick="show('tutor')">AI Tutor</button>
 <button onclick="show('quiz')">Quiz</button>
@@ -302,10 +303,76 @@ Hello! 👋 I'm your AI tutor. Ask me anything!
 
 </main>
 
-<script>
-/* NAVIGATION */
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script>
+/* FIREBASE AUTHENTICATION */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAVmHu8pPTuR99q_41VvBvo8s2--3vKSA",
+  authDomain: "project-spark-12192.firebaseapp.com",
+  projectId: "project-spark-12192",
+  storageBucket: "project-spark-12192.firebasestorage.app",
+  messagingSenderId: "542481906129",
+  appId: "1:542481906129:web:ba0809848bcd2e67a108f0"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+function signupEmail() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  auth.createUserWithEmailAndPassword(email, password)
+    .catch(error => {
+      document.getElementById("authStatus").textContent = error.message;
+    });
+}
+
+function loginEmail() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  auth.signInWithEmailAndPassword(email, password)
+    .catch(error => {
+      document.getElementById("authStatus").textContent = error.message;
+    });
+}
+
+function loginGoogle() {
+  auth.signInWithPopup(googleProvider)
+    .catch(error => {
+      document.getElementById("authStatus").textContent = error.message;
+    });
+}
+
+function logoutSpark() {
+  auth.signOut();
+}
+
+auth.onAuthStateChanged(user => {
+  const login = document.getElementById("loginSection");
+  const sections = ["home", "tutor", "quiz", "notes"];
+
+  login.classList.toggle("hidden", !!user);
+
+  sections.forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+
+  document.getElementById("appNav").classList.toggle("hidden", !user);
+  document.getElementById("logoutButton").classList.toggle("hidden", !user);
+
+  if (user) {
+    document.getElementById("home").classList.remove("hidden");
+  }
+});
+
+/* NAVIGATION */
 let chatHistory=[];
 let isSending=false;
 
