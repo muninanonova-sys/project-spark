@@ -93,6 +93,9 @@ body *{visibility:hidden!important}
   <button onclick="loginGoogle()">
     Continue with Google
   </button>
+    <button onclick="continueAsGuest()">
+  Continue without Login 👤
+</button>
 
   <p id="authStatus"></p>
 </section>
@@ -344,7 +347,12 @@ function loginEmail() {
       document.getElementById("authStatus").textContent = error.message;
     });
 }
-
+function continueAsGuest() {
+  auth.signInAnonymously()
+    .catch(error => {
+      document.getElementById("authStatus").textContent = error.message;
+    });
+}
 function loginGoogle() {
   auth.signInWithPopup(googleProvider)
     .catch(error => {
