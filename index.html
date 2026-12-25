@@ -156,6 +156,40 @@ Hello! 👋 I'm your AI tutor. Ask me anything!
 <button id="micButton" type="button" onclick="toggleVoiceInput()" title="Speak your question">🎙️</button>
 <button id="sendButton" onclick="askAI()">Send ➤</button>
 </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+  <input
+    type="file"
+    id="imageGalleryInput"
+    accept="image/*"
+    style="display:none"
+    onchange="handleImageSelect(event)"
+  >
+
+  <input
+    type="file"
+    id="imageCameraInput"
+    accept="image/*"
+    capture="environment"
+    style="display:none"
+    onchange="handleImageSelect(event)"
+  >
+
+  <button type="button" onclick="document.getElementById('imageGalleryInput').click()">
+    🖼️ Gallery
+  </button>
+
+  <button type="button" onclick="document.getElementById('imageCameraInput').click()">
+    📷 Camera
+  </button>
+</div>
+
+<div id="imagePreviewWrap" style="display:none;margin-top:12px">
+  <img id="imagePreview" alt="Selected question photo"
+       style="max-width:100%;max-height:250px;border-radius:12px">
+  <button type="button" onclick="removeSelectedImage()">
+    ✖ Remove Photo
+  </button>
+</div>
 <div id="voiceStatus" aria-live="polite">Tap the microphone to speak.</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
   <button id="startVoiceCall" onclick="startVoiceCall()">
@@ -490,12 +524,52 @@ chat.scrollTop=chat.scrollHeight;
 return message;
 }
 
+  let selectedImage = null;
+
+function handleImageSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Image must be smaller than 5 MB.");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    selectedImage = {
+      mimeType: file.type,
+      data: e.target.result.split(",")[1]
+    };
+
+    document.getElementById("imagePreview").src = e.target.result;
+    document.getElementById("imagePreviewWrap").style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function removeSelectedImage() {
+  selectedImage = null;
+
+  document.getElementById("imagePreview").src = "";
+  document.getElementById("imagePreviewWrap").style.display = "none";
+  document.getElementById("imageGalleryInput").value = "";
+  document.getElementById("imageCameraInput").value = "";
+}
 /* AI CHAT */
 async function askAI(){
 if(isSending)return;
 const questionBox=document.getElementById('question');
 const sendButton=document.getElementById('sendButton');
-const question=questionBox.value.trim();
+const question=questionBox.value.trim() || (selectedImage ? "Please explain this image and help me solve the question." : "");
 if(!question){alert('Please enter a question');return;}
 
 const previousHistory=[...chatHistory];
@@ -515,6 +589,7 @@ question:question,
 subject:document.getElementById('subject').value,
 language:document.getElementById('language').value,
 history:previousHistory
+  image:selectedImage
 })
 });
 const data=await response.json();
