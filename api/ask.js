@@ -5,7 +5,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { question, subject, language, history = [] } = req.body || {};
+   const { question, subject, language, history = [], image = null } = req.body || {};
 
     if (!question || !question.trim()) {
       return res.status(400).json({ error: "Question is required" });
@@ -33,14 +33,38 @@ export default async function handler(req, res) {
           }))
       : [];
 
-    const contents = [
-      ...safeHistory,
-      {
-        role: "user",
-        parts: [{ text: question.trim() }]
-      }
-    ];
+   const userParts = [
+  { text: question.trim() || "Please explain this image." }
+];
 
+if (image && image.data && image.mimeType) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(image.mimeType)) {
+    return res.status(400).json({
+      error: "Please upload a JPG, PNG, or WEBP image."
+    });
+  }
+
+  if (image.data.length > 3500000) {
+    return res.status(413).json({
+      error: "Image is too large. Please choose a smaller image."
+    });
+  }
+
+  userParts.push({
+    inline_data: {
+      mime_type: image.mimeType,
+      data: image.data
+    }
+  });
+}
+
+const contents = [
+  ...safeHistory,
+  {
+    role: "user",
+    parts: userParts
+  }
+];
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
       {
