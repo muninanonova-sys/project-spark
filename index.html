@@ -383,8 +383,28 @@ auth.onAuthStateChanged(user => {
 });
 
 /* NAVIGATION */
-let chatHistory=[];
-let isSending=false;
+let chatHistory = [];
+let isSending = false;
+let sparkChats = JSON.parse(localStorage.getItem("sparkChats") || "[]");
+let currentChatId = Date.now().toString();
+
+function saveSparkChat() {
+  if (chatHistory.length === 0) return;
+
+  let chat = sparkChats.find(c => c.id === currentChatId);
+
+  if (!chat) {
+    chat = {
+      id: currentChatId,
+      title: chatHistory[0].text.slice(0, 40),
+      messages: []
+    };
+    sparkChats.unshift(chat);
+  }
+
+  chat.messages = [...chatHistory];
+  localStorage.setItem("sparkChats", JSON.stringify(sparkChats));
+}
 
 function show(id){
 ['home','tutor','quiz','notes'].forEach(x=>{
