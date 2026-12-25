@@ -138,7 +138,12 @@ body *{visibility:hidden!important}
 <select id="language">
 <option>English</option><option>Hindi</option><option>Hinglish</option>
 </select>
-
+<div class="panel">
+  <h3>📚 My Chat History</h3>
+  <div id="chatHistoryList">
+    No saved chats yet.
+  </div>
+</div>
 <div id="chatMessages" class="chat-window">
 <div class="message ai-message">
 <div class="message-label">PROJECT SPARK AI</div>
@@ -388,7 +393,45 @@ let isSending = false;
 let sparkChats = JSON.parse(localStorage.getItem("sparkChats") || "[]");
 let currentChatId = Date.now().toString();
 
-function saveSparkChat() {
+function saveSparkChat()
+function displayChatHistory() {
+  const list = document.getElementById("chatHistoryList");
+  list.innerHTML = "";
+
+  if (sparkChats.length === 0) {
+    list.textContent = "No saved chats yet.";
+    return;
+  }
+
+  sparkChats.forEach(chat => {
+    const item = document.createElement("div");
+    item.style.margin = "8px 0";
+
+    const openButton = document.createElement("button");
+    openButton.textContent = "📖 " + chat.title;
+    openButton.onclick = () => openSparkChat(chat.id);
+
+    item.appendChild(openButton);
+    list.appendChild(item);
+  });
+}
+
+function openSparkChat(id) {
+  const chat = sparkChats.find(c => c.id === id);
+  if (!chat || isSending) return;
+
+  currentChatId = chat.id;
+  chatHistory = [...chat.messages];
+
+  const container = document.getElementById("chatMessages");
+  container.innerHTML = "";
+
+  chatHistory.forEach(message => {
+    addMessage(message.role, message.text);
+  });
+
+  show("tutor");
+}{
   if (chatHistory.length === 0) return;
 
   let chat = sparkChats.find(c => c.id === currentChatId);
@@ -431,7 +474,9 @@ return message;
 }
 
 /* AI CHAT */
-async function askAI(){
+async function askAI()
+saveSparkChat();
+displayChatHistory();{
 if(isSending)return;
 const questionBox=document.getElementById('question');
 const sendButton=document.getElementById('sendButton');
@@ -473,11 +518,16 @@ questionBox.focus();
 }
 
 function newChat(){
-if(isSending)return;
-chatHistory=[];
-const chat=document.getElementById('chatMessages');
-chat.innerHTML='';
-addMessage('model',"Hello! 👋 I'm your AI tutor. What would you like to learn today?");
+  if(isSending)return;
+
+  chatHistory=[];
+  currentChatId=Date.now().toString();
+
+  const chat=document.getElementById('chatMessages');
+  chat.innerHTML='';
+
+  addMessage('model',"Hello! 👋 I'm your AI tutor. What would you like to learn today?");
+  displayChatHistory();
 }
 
 /* MICROPHONE VOICE INPUT */
