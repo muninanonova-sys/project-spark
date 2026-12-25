@@ -447,9 +447,10 @@ function openSparkChat(id) {
   });
 
   show("tutor");
-}{
-  if (chatHistory.length === 0) return;
+}
 
+function saveSparkChat() {
+  if (chatHistory.length === 0) return;
   let chat = sparkChats.find(c => c.id === currentChatId);
 
   if (!chat) {
