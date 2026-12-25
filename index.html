@@ -491,9 +491,7 @@ return message;
 }
 
 /* AI CHAT */
-async function askAI()
-saveSparkChat();
-displayChatHistory();{
+async function askAI(){
 if(isSending)return;
 const questionBox=document.getElementById('question');
 const sendButton=document.getElementById('sendButton');
@@ -524,6 +522,8 @@ if(!response.ok)throw new Error(data.details||data.error||'AI connection failed'
 if(!data.answer)throw new Error('No answer received');
 loadingMessage.lastChild.textContent=data.answer;
 chatHistory.push({role:'user',text:question},{role:'model',text:data.answer});
+  saveSparkChat();
+displayChatHistory();
 }catch(error){
 loadingMessage.lastChild.textContent='Connection Error: '+error.message;
 }finally{
