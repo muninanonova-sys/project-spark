@@ -323,6 +323,13 @@ Hello! 👋 I'm your AI tutor. Ask me anything!
 <option>English</option><option>Hindi</option><option>Hinglish</option>
 </select>
 <button id="generateNotesButton" onclick="generateNotes()">✨ Generate Complete Notes</button>
+  <button
+  id="generatePremiumNotesButton"
+  onclick="generatePremiumNotes()"
+  style="margin-top:10px;background:linear-gradient(90deg,#8e5cff,#d45cff)"
+>
+  👑 Generate Advanced Premium Notes
+</button>
 <div id="notesStatus" class="answer hidden"></div>
 </div>
 
@@ -390,6 +397,27 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
+  const db = firebase.firestore();
+  let isSparkPremium = false;
+
+async function loadSparkPremiumStatus(user) {
+  isSparkPremium = false;
+
+  try {
+    const userDoc = await db.collection("users").doc(user.uid).get();
+
+    if (userDoc.exists) {
+      const data = userDoc.data();
+
+      isSparkPremium =
+        data.premium === true &&
+        data.status === "active";
+    }
+  } catch (error) {
+    console.error("Premium status check failed:", error);
+    isSparkPremium = false;
+  }
+}
 const googleProvider = new firebase.auth.GoogleAuthProvider();
 
 function signupEmail() {
@@ -428,9 +456,9 @@ function logoutSpark() {
   auth.signOut();
 }
 
-auth.onAuthStateChanged(user => {
+auth.onAuthStateChanged(async user => {
   const login = document.getElementById("loginSection");
-  const sections = ["home", "tutor", "quiz", "notes"];
+ const sections = ["home", "tutor", "quiz", "notes", "premium"];
 
   login.classList.toggle("hidden", !!user);
 
@@ -442,6 +470,7 @@ auth.onAuthStateChanged(user => {
   document.getElementById("logoutButton").classList.toggle("hidden", !user);
 
   if (user) {
+    await loadSparkPremiumStatus(user);
     document.getElementById("home").classList.remove("hidden");
   }
 });
