@@ -70,6 +70,7 @@ body *{visibility:hidden!important}
 <button onclick="show('tutor')">AI Tutor</button>
 <button onclick="show('quiz')">Quiz</button>
 <button onclick="show('notes')">Notes</button>
+  <button onclick="show('premium')">⭐ Spark Premium</button>
 </nav>
 </header>
 
@@ -342,7 +343,31 @@ Hello! 👋 I'm your AI tutor. Ask me anything!
 <div id="notesList"></div>
 </div>
 </section>
+<section id="premium" class="hidden">
+  <div class="panel">
+    <h2>⭐ Spark Premium</h2>
+    <p>Unlock a more powerful learning experience with Project Spark.</p>
 
+    <h3>✨ Premium Benefits</h3>
+    <ul>
+      <li>Advanced AI study tools</li>
+      <li>Detailed chapter notes</li>
+      <li>Advanced quizzes and explanations</li>
+      <li>Enhanced learning resources</li>
+      <li>Higher usage limits for selected features</li>
+    </ul>
+
+    <h3>🆓 Spark Free</h3>
+    <p>Continue enjoying free AI text chat, quizzes, notes and photo questions.</p>
+
+    <h3>👑 Spark Premium</h3>
+    <p>Premium membership and payment options will be announced soon.</p>
+
+    <button onclick="alert('Spark Premium is coming soon!')">
+      ⭐ Premium Coming Soon
+    </button>
+  </div>
+</section>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
