@@ -62,6 +62,14 @@ body *{visibility:hidden!important}
 
 body {
   background: #050b1d;
+  body:has(#tutor:not(.hidden)) header {
+  display: none;
+}
+
+body:has(#tutor:not(.hidden)) main {
+  margin-left: 0;
+  width: 100%;
+}
 }
 
 header {
@@ -431,6 +439,46 @@ main {
     font-size: 21px;
   }
 }
+  #tutor .spark-sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+#tutor .spark-sidebar-menu button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: white;
+  padding: 13px;
+  border-radius: 10px;
+  border: none;
+}
+  #tutor .spark-sidebar-menu button:hover {
+  background: #263653;
+}
+
+#tutor .spark-sidebar-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #263653;
+  padding-top: 16px;
+  margin-top: 30px;
+}
+
+#tutor .spark-account-icon {
+  background: #263653;
+  border-radius: 50%;
+  padding: 10px;
+}
+
+#tutor #sidebarUserEmail {
+  color: #9aaccb;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
 </style>
 </head>
 <body>
@@ -508,12 +556,40 @@ main {
   <div class="spark-workspace">
 
     <aside class="spark-chat-sidebar">
-      <button onclick="newChat()" class="spark-new-chat">
-        ＋ New Chat
-      </button>
-      <h3>Recent Chats</h3>
-      <div id="chatHistoryList">No saved chats yet.</div>
-    </aside>
+
+  <button onclick="show('tutor'); newChat()" class="spark-new-chat">
+    ＋ New Chat
+  </button>
+
+  <nav class="spark-sidebar-menu">
+
+    <button onclick="show('notes')">
+      📒 Notes
+    </button>
+
+    <button onclick="show('history')">
+      📚 History
+    </button>
+
+    <button onclick="show('quiz')">
+      ⚡ Quiz
+    </button>
+
+    <button onclick="show('files')">
+      📁 Files
+    </button>
+
+  </nav>
+
+  <div class="spark-sidebar-account">
+    <div class="spark-account-icon">👤</div>
+    <div>
+      <strong>My Account</strong>
+      <div id="sidebarUserEmail">Loading email...</div>
+    </div>
+  </div>
+
+</aside>
 
     <div class="spark-main-chat">
 
@@ -924,6 +1000,9 @@ auth.onAuthStateChanged(async user => {
   document.getElementById("logoutButton").classList.toggle("hidden", !user);
 
  if (user) {
+   document.getElementById("sidebarUserEmail").textContent =
+  user.email || "Logged in";
+   
     await loadSparkPremiumStatus(user);
     show("tutor");
   }
