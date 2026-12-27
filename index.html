@@ -1054,6 +1054,9 @@ function saveSparkChat() {
 }
 function displayChatHistory() {
   const list = document.getElementById("chatHistoryList");
+
+  if (!list) return;
+
   list.innerHTML = "";
 
   if (sparkChats.length === 0) {
