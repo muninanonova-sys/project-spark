@@ -602,7 +602,7 @@ body:has(.spark-workspace) main {
   <div class="spark-sidebar-account">
     <div class="spark-account-icon">👤</div>
     <div>
-      <strong>My Account</strong>
+      <strong id="sidebarUserName">My Account</strong>
       <div id="sidebarUserEmail">Loading email...</div>
     </div>
   </div>
@@ -616,19 +616,11 @@ body:has(.spark-workspace) main {
 
       <div id="chatWelcome">
         <div class="spark-icon">✦</div>
-        <h1>What can I help you learn today?</h1>
+        <h1 id="chatGreeting">What can I help you learn today?</h1>
         <p>Your AI-powered learning companion.</p>
       </div>
 
-      <select id="subject">
-        <option>Science</option>
-        <option>Mathematics</option>
-        <option>English</option>
-        <option>Hindi</option>
-        <option>Social Science</option>
-        <option>Computer</option>
-        <option>Sanskrit</option>
-      </select>
+      
 
       <select id="language">
         <option>English</option>
@@ -1021,8 +1013,16 @@ auth.onAuthStateChanged(async user => {
   document.getElementById("logoutButton").classList.toggle("hidden", !user);
 
  if (user) {
+   const studentName = user.displayName ||
+  user.email.split("@")[0];
+
+document.getElementById("chatGreeting").textContent =
+  `Hi ${studentName}, how are you? 👋`;
    document.getElementById("sidebarUserEmail").textContent =
   user.email || "Logged in";
+
+   document.getElementById("sidebarUserName").textContent =
+  studentName;
    
     await loadSparkPremiumStatus(user);
     show("tutor");
