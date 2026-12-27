@@ -1053,6 +1053,28 @@ function saveSparkChat() {
   chat.messages = [...chatHistory];
   localStorage.setItem("sparkChats", JSON.stringify(sparkChats));
 }
+  function show(id) {
+  document.querySelectorAll('main > section').forEach(section => {
+    section.classList.add('hidden');
+  });
+
+  const target = document.getElementById(id);
+
+  if (!target) {
+    console.error("Section not found:", id);
+    return;
+  }
+
+  target.classList.remove('hidden');
+
+  if (id === 'notes') {
+    displayNotes();
+  }
+
+  if (id === 'tutor') {
+    displayChatHistory();
+  }
+}
 function displayChatHistory() {
   const list = document.getElementById("chatHistoryList");
 
@@ -1120,48 +1142,7 @@ function saveSparkChat() {
 
   alert("Premium Notes feature is being prepared!");
 }
-function show(id) {
-  document.querySelectorAll('main > section').forEach(section => {
-    section.classList.add('hidden');
-  });
-
-  const target = document.getElementById(id);
-
-  if (!target) {
-    console.error("Section not found:", id);
-    return;
-  }
-
-  target.classList.remove('hidden');
-
-  if (id === 'notes') {
-    displayNotes();
-  }
-
-  if (id === 'tutor') {
-    displayChatHistory();
-  }
-}
-/* CHAT MESSAGES */
-function addMessage(role,text){
-const chat=document.getElementById('chatMessages');
-const message=document.createElement('div');
-message.className='message '+(role==='user'?'user-message':'ai-message');
-const label=document.createElement('div');
-label.className='message-label';
-label.textContent=role==='user'?'YOU':'PROJECT SPARK AI';
-const content=document.createElement('div');
-content.textContent=text;
-message.append(label,content);
-chat.appendChild(message);
-chat.scrollTop=chat.scrollHeight;
-return message;
-}
-
-  let selectedImage = null;
-
-function handleImageSelect(event) {
-  const file = event.target.files[0];
+function show(t file = event.target.files[0];
   if (!file) return;
 
   if (!file.type.startsWith("image/")) {
@@ -1203,7 +1184,7 @@ async function askAI(){
 if(isSending)return;
 const questionBox=document.getElementById('question');
 const sendButton=document.getElementById('sendButton');
-const question=questionBox.value.trim() || (selectedImage ? "Please explain this image and help me solve the question." : "");
+const question=(questionBox?.value || '').trim() || (selectedImage ? "Please explain this image and help me solve the question." : "");
 if(!question){alert('Please enter a question');return;}
 
 const previousHistory=[...chatHistory];
@@ -1222,7 +1203,6 @@ body:JSON.stringify({
 question:question,
 subject:document.getElementById('subject')?.value || 'Science',
 language:document.getElementById('language')?.value || 'English',
-  const selectedLanguage=document.getElementById('language')?.value || 'English';
 history:previousHistory,
   image:selectedImage
 })
@@ -1277,7 +1257,7 @@ return;
 }
 
 speechRecognition=new SpeechRecognition();
-const selectedLanguage=document.getElementById('language').value;
+const selectedLanguage=document.getElementById('language')?.value || 'English';
 speechRecognition.lang=selectedLanguage==='Hindi'?'hi-IN':'en-IN';
 speechRecognition.continuous=false;
 speechRecognition.interimResults=true;
