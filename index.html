@@ -1142,7 +1142,9 @@ function saveSparkChat() {
 
   alert("Premium Notes feature is being prepared!");
 }
-function show(t file = event.target.files[0];
+function handleImageSelect(event) {
+  const file = event.target.files[0];
+  
   if (!file) return;
 
   if (!file.type.startsWith("image/")) {
