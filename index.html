@@ -58,6 +58,94 @@ body *{visibility:hidden!important}
 #notesPaper{position:absolute;left:0;top:0;width:100%;background:white!important;color:black!important;padding:24px}
 #notesPaper h2,#notesPaper h3{color:black!important}
 }
+ /* PROJECT SPARK - AURORA WORKSPACE */
+
+body {
+  background: #050b1d;
+}
+
+header {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 255px;
+  height: 100vh;
+  padding: 24px 15px;
+  background: #080f29;
+  border-right: 1px solid #25365f;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  z-index: 1000;
+}
+
+.logo {
+  font-size: 22px;
+  text-align: center;
+  margin: 15px 0 35px;
+  color: #48cfff;
+}
+
+#appNav:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+#appNav button {
+  width: 100%;
+  text-align: left;
+  padding: 14px;
+  margin: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #cbd7ff;
+  font-size: 15px;
+}
+
+#appNav button:hover {
+  background: #172957;
+  color: #65d9ff;
+}
+
+main {
+  max-width: none;
+  margin-left: 255px;
+  padding: 30px;
+  width: calc(100% - 255px);
+}
+
+@media(max-width:700px) {
+  header {
+    width: 100%;
+    height: auto;
+    position: relative;
+    border-right: none;
+    border-bottom: 1px solid #25365f;
+  }
+
+  .logo {
+    margin: 5px 0 15px;
+  }
+
+  #appNav:not(.hidden) {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  #appNav button {
+    width: auto;
+  }
+
+  main {
+    width: 100%;
+    margin-left: 0;
+    padding: 15px;
+  }
+} 
 </style>
 </head>
 <body>
@@ -70,6 +158,10 @@ body *{visibility:hidden!important}
 <button onclick="show('tutor')">AI Tutor</button>
 <button onclick="show('quiz')">Quiz</button>
 <button onclick="show('notes')">Notes</button>
+  <button onclick="show('history')">📚 History</button>
+<button onclick="show('photos')">🖼️ Photos</button>
+<button onclick="show('files')">📁 Files</button>
+<button onclick="show('overview')">📊 Overview</button>
   <button onclick="show('premium')">⭐ Spark Premium</button>
 </nav>
 </header>
@@ -375,6 +467,74 @@ Hello! 👋 I'm your AI tutor. Ask me anything!
     </button>
   </div>
 </section>
+  <section id="history" class="hidden">
+  <div class="panel">
+    <h2>📚 Chat History</h2>
+    <p>View your previous AI Tutor conversations.</p>
+    <div id="allChatHistory">
+      Your saved conversations will appear here.
+    </div>
+  </div>
+</section>
+  <section id="photos" class="hidden">
+  <div class="panel">
+    <h2>🖼️ My Photos</h2>
+    <p>Your learning photos and uploaded question images.</p>
+
+    <div id="photoGallery">
+      <p>No photos saved yet.</p>
+    </div>
+
+    <button onclick="show('tutor')">
+      📷 Ask AI about a Photo
+    </button>
+  </div>
+</section>
+  <section id="files" class="hidden">
+  <div class="panel">
+    <h2>📁 My Files</h2>
+    <p>Keep your study documents in one place.</p>
+
+    <input
+      type="file"
+      id="studyFiles"
+      multiple
+      accept=".pdf,.doc,.docx,.txt"
+    >
+
+    <div id="fileList">
+      No files selected yet.
+    </div>
+  </div>
+</section>
+  <section id="overview" class="hidden">
+  <div class="panel">
+    <h2>📊 Project Spark Overview</h2>
+    <p>Your personal learning workspace.</p>
+
+    <div class="cards">
+      <div class="card">
+        <h3>🤖 AI Tutor</h3>
+        <button onclick="show('tutor')">Open Tutor</button>
+      </div>
+
+      <div class="card">
+        <h3>📚 History</h3>
+        <button onclick="show('history')">Open History</button>
+      </div>
+
+      <div class="card">
+        <h3>🖼️ Photos</h3>
+        <button onclick="show('photos')">Open Photos</button>
+      </div>
+
+      <div class="card">
+        <h3>📁 Files</h3>
+        <button onclick="show('files')">Open Files</button>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -563,14 +723,28 @@ function saveSparkChat() {
 
   alert("Premium Notes feature is being prepared!");
 }
-function show(id){
-['home','tutor','quiz','notes'].forEach(x=>{
-document.getElementById(x).classList.add('hidden');
-});
-document.getElementById(id).classList.remove('hidden');
-if(id==='notes')displayNotes();
-}
+function show(id) {
+  document.querySelectorAll('main > section').forEach(section => {
+    section.classList.add('hidden');
+  });
 
+  const target = document.getElementById(id);
+
+  if (!target) {
+    console.error("Section not found:", id);
+    return;
+  }
+
+  target.classList.remove('hidden');
+
+  if (id === 'notes') {
+    displayNotes();
+  }
+
+  if (id === 'tutor') {
+    displayChatHistory();
+  }
+}
 /* CHAT MESSAGES */
 function addMessage(role,text){
 const chat=document.getElementById('chatMessages');
