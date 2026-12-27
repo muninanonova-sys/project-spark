@@ -1181,6 +1181,30 @@ function removeSelectedImage() {
   document.getElementById("imageGalleryInput").value = "";
   document.getElementById("imageCameraInput").value = "";
 }
+  function addMessage(role, text) {
+  const container = document.getElementById("chatMessages");
+
+  const message = document.createElement("div");
+  message.className = role === "user"
+    ? "message user-message"
+    : "message ai-message";
+
+  const label = document.createElement("div");
+  label.className = "message-label";
+  label.textContent = role === "user" ? "YOU" : "PROJECT SPARK AI";
+
+  const content = document.createElement("div");
+  content.className = "message-content";
+  content.textContent = text;
+
+  message.appendChild(label);
+  message.appendChild(content);
+
+  container.appendChild(message);
+  container.scrollTop = container.scrollHeight;
+
+  return message;
+}
 /* AI CHAT */
 async function askAI(){
 if(isSending)return;
