@@ -1220,8 +1220,9 @@ method:'POST',
 headers:{'Content-Type':'application/json'},
 body:JSON.stringify({
 question:question,
-subject:document.getElementById('subject').value,
-language:document.getElementById('language').value,
+subject:document.getElementById('subject')?.value || 'Science',
+language:document.getElementById('language')?.value || 'English',
+  const selectedLanguage=document.getElementById('language')?.value || 'English';
 history:previousHistory,
   image:selectedImage
 })
