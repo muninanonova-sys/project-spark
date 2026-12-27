@@ -486,6 +486,17 @@ body:has(.spark-workspace) main {
   margin-left: 0 !important;
   width: 100% !important;
 }
+  .spark-premium-top {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  background: linear-gradient(120deg, #536dfe, #8b5cf6);
+  color: white;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-weight: bold;
+  z-index: 10;
+}
 </style>
 </head>
 <body>
@@ -599,6 +610,9 @@ body:has(.spark-workspace) main {
 </aside>
 
     <div class="spark-main-chat">
+      <button onclick="show('premium')" class="spark-premium-top">
+  ⭐ Spark Premium
+</button>
 
       <div id="chatWelcome">
         <div class="spark-icon">✦</div>
