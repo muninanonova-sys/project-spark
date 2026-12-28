@@ -1182,7 +1182,7 @@ function removeSelectedImage() {
   document.getElementById("imageGalleryInput").value = "";
   document.getElementById("imageCameraInput").value = "";
 }
-  function addMessage(role, text) {
+ function addMessage(role, text, image = null) {
   const container = document.getElementById("chatMessages");
 
   const message = document.createElement("div");
@@ -1193,6 +1193,17 @@ function removeSelectedImage() {
   const label = document.createElement("div");
   label.className = "message-label";
   label.textContent = role === "user" ? "YOU" : "PROJECT SPARK AI";
+
+  if (image && role === "user") {
+    const photo = document.createElement("img");
+    photo.src = `data:${image.mimeType};base64,${image.data}`;
+    photo.style.maxWidth = "240px";
+    photo.style.width = "100%";
+    photo.style.borderRadius = "12px";
+    photo.style.display = "block";
+    photo.style.marginBottom = "10px";
+    message.appendChild(photo);
+  }
 
   const content = document.createElement("div");
   content.className = "message-content";
@@ -1215,7 +1226,7 @@ const question=(questionBox?.value || '').trim() || (selectedImage ? "Please exp
 if(!question){alert('Please enter a question');return;}
 
 const previousHistory=[...chatHistory];
-addMessage('user',question);
+addMessage('user',question,selectedImage);
 questionBox.value='';
 const loadingMessage=addMessage('model','⚡ AI is thinking...');
 isSending=true;
