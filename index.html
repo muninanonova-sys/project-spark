@@ -1001,6 +1001,12 @@ function logoutSpark() {
 }
 
 auth.onAuthStateChanged(async user => {
+  if (!user) {
+  auth.signInAnonymously().catch(error => {
+    console.error("Guest login failed:", error);
+  });
+  return;
+}
   const login = document.getElementById("loginSection");
  const sections = ["home", "tutor", "quiz", "notes", "premium"];
 
@@ -1014,8 +1020,8 @@ auth.onAuthStateChanged(async user => {
   document.getElementById("logoutButton").classList.toggle("hidden", !user);
 
  if (user) {
-   const studentName = user.displayName ||
-  user.email.split("@")[0];
+ const studentName = user.displayName ||
+  (user.email ? user.email.split("@")[0] : "Guest");
 
 document.getElementById("chatGreeting").textContent =
   `Hi ${studentName}, how are you? 👋`;
