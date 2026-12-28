@@ -45,9 +45,9 @@ export default async function handler(req, res) {
 
     const query = `[out:json][timeout:25];(${selectedFilter});out center tags;`;
 
-    const response = await fetch(
-     https://overpass.kumi.systems/api/interpreter
-      {
+  const response = await fetch(
+  "https://overpass.kumi.systems/api/interpreter",
+  {
         method: "POST",
         headers: {
   "Content-Type": "application/x-www-form-urlencoded",
