@@ -62,9 +62,9 @@ export default async function handler(req, res) {
   console.error("Overpass Status:", response.status);
   console.error("Overpass Error:", errorDetails);
 
-  throw new Error(
-    `Places provider error: ${response.status}`
-  );
+ throw new Error(
+  `Places provider error: ${response.status} - ${errorDetails.slice(0, 300)}`
+);
 }
 
     const data = await response.json();
