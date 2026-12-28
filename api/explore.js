@@ -46,32 +46,38 @@ export default async function handler(req, res) {
     const query = `[out:json][timeout:15];(${selectedFilter});out center tags;`;
 
     console.log("Explore POST started:", { lat, lon, category });
-  const response = await fetch(
+ const servers = [
   "https://overpass.kumi.systems/api/interpreter",
-  {
-        method: "POST",
-        headers: {
-  "Content-Type": "application/x-www-form-urlencoded",
-  "Accept": "application/json",
-  "User-Agent": "ProjectSpark/1.0"
-},
-        body: "data=" + encodeURIComponent(query)
-      }
-    );
+  "https://overpass.private.coffee/api/interpreter",
+  "https://overpass-api.de/api/interpreter"
+];
 
-   if (!response.ok) {
-  const errorDetails = await response.text();
+const attempts = servers.map(async (server) => {
+  const response = await fetch(server, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Accept": "application/json",
+      "User-Agent": "ProjectSpark/1.0"
+    },
+    body: "data=" + encodeURIComponent(query),
+    signal: AbortSignal.timeout(7000)
+  });
 
-  console.error("Overpass Status:", response.status);
-  console.error("Overpass Error:", errorDetails);
+  if (!response.ok) {
+    throw new Error("Server error: " + response.status);
+  }
 
- throw new Error(
-  `Places provider error: ${response.status} - ${errorDetails.slice(0, 300)}`
-);
+  return await response.json();
+});
+
+let data;
+
+try {
+  data = await Promise.any(attempts);
+} catch (error) {
+  throw new Error("All places servers are currently unavailable.");
 }
-
-    const data = await response.json();
-
     return res.status(200).json({
       places: data.elements || []
     });
