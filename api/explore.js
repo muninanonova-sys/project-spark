@@ -45,6 +45,7 @@ export default async function handler(req, res) {
 
     const query = `[out:json][timeout:25];(${selectedFilter});out center tags;`;
 
+    console.log("Explore POST started:", { lat, lon, category });
   const response = await fetch(
   "https://overpass.kumi.systems/api/interpreter",
   {
