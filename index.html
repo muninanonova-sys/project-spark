@@ -1392,10 +1392,12 @@ async function loadExplorePlaces(category, lat, lon) {
     status.textContent =
       `Found ${data.places.length} places nearby!`;
 
-  } catch (error) {
-    console.error("Explore error:", error);
-    status.textContent = error.message || "Could not load places.";
-  }
+ } catch (error) {
+  console.error("Explore error:", error);
+
+  status.textContent =
+    "Explore failed: " + error.message;
+}
 }
 
 
