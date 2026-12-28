@@ -1342,8 +1342,15 @@ async function loadExplorePlaces(category, lat, lon) {
       })
     });
 
-    const data = await response.json();
+    const responseText = await response.text();
 
+let data;
+
+try {
+  data = JSON.parse(responseText);
+} catch (error) {
+  throw new Error("Server response: " + responseText.slice(0, 200));
+}
     if (!response.ok) {
     throw new Error(data.details || data.error || "Places search failed.");
     }
