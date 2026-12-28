@@ -1321,6 +1321,7 @@ async function searchExplorePlaces() {
   }
 }
 
+
 async function loadExplorePlaces(category, lat, lon) {
   const status = document.getElementById("exploreStatus");
   const results = document.getElementById("exploreResults");
@@ -1328,48 +1329,42 @@ async function loadExplorePlaces(category, lat, lon) {
   results.innerHTML = "";
   status.textContent = "Finding nearby places...";
 
-  const filters = {
-    library: 'node["amenity"="library"](around:5000,LAT,LON);way["amenity"="library"](around:5000,LAT,LON);',
-    cafe: 'node["amenity"="cafe"](around:5000,LAT,LON);way["amenity"="cafe"](around:5000,LAT,LON);',
-    gaming: 'node["amenity"="internet_cafe"](around:5000,LAT,LON);way["amenity"="internet_cafe"](around:5000,LAT,LON);',
-    study: 'node["amenity"="library"](around:5000,LAT,LON);way["amenity"="library"](around:5000,LAT,LON);'
-  };
-
-  const filter = filters[category] || filters.library;
-  const query =
-    `[out:json][timeout:25];(${filter.replaceAll("LAT", lat).replaceAll("LON", lon)});out center tags;`;
-
   try {
-    const response = await fetch(
-      "https://overpass-api.de/api/interpreter",
-      {
-        method: "POST",
-        body: "data=" + encodeURIComponent(query)
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Places service unavailable");
-    }
+    const response = await fetch("/api/explore", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        lat: Number(lat),
+        lon: Number(lon),
+        category: category
+      })
+    });
 
     const data = await response.json();
 
-    if (!data.elements.length) {
+    if (!response.ok) {
+      throw new Error(data.error || "Places search failed.");
+    }
+
+    if (!data.places || data.places.length === 0) {
       status.textContent =
         "No places found nearby. Try another category or area.";
       return;
     }
 
-    data.elements.forEach(place => {
+    data.places.forEach(place => {
       const tags = place.tags || {};
       const name = tags.name || "Unnamed place";
+
+      const placeLat = place.lat ?? place.center?.lat;
+      const placeLon = place.lon ?? place.center?.lon;
+
       const address = [
         tags["addr:street"],
         tags["addr:city"]
       ].filter(Boolean).join(", ") || "Address not available";
-
-      const placeLat = place.lat || place.center?.lat;
-      const placeLon = place.lon || place.center?.lon;
 
       const card = document.createElement("div");
       card.className = "panel";
@@ -1395,13 +1390,14 @@ async function loadExplorePlaces(category, lat, lon) {
     });
 
     status.textContent =
-      `Found ${data.elements.length} places nearby!`;
+      `Found ${data.places.length} places nearby!`;
 
   } catch (error) {
-    status.textContent =
-      "Could not load places. Please try again later.";
+    console.error("Explore error:", error);
+    status.textContent = error.message || "Could not load places.";
   }
 }
+
 
 /* AI CHAT */
 async function askAI(){
