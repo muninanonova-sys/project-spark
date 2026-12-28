@@ -1256,35 +1256,38 @@ function removeSelectedImage() {
 
   return message;
 }
-  /* SPARK EXPLORE */
+  
+/* SPARK EXPLORE */
 
-function findNearbyPlaces() {
+async function findNearbyPlaces() {
   const status = document.getElementById("exploreStatus");
-  const category = document.getElementById("exploreCategory").value;
 
   if (!navigator.geolocation) {
     status.textContent = "Location is not supported by your browser.";
     return;
   }
 
-  status.textContent = "📍 Getting your location...";
+  status.textContent = "Getting your location...";
 
   navigator.geolocation.getCurrentPosition(
-    position => {
-      const lat = position.coords.latitude;
-      const lon = position.coords.longitude;
-
-      openExploreMaps(category, `${lat},${lon}`);
+    async position => {
+      await loadExplorePlaces(
+        document.getElementById("exploreCategory").value,
+        position.coords.latitude,
+        position.coords.longitude
+      );
     },
     () => {
-      status.textContent = "Location permission denied. Please search manually.";
+      status.textContent =
+        "Location permission denied. Please search manually.";
     }
   );
 }
 
-function searchExplorePlaces() {
-  const location = document.getElementById("exploreLocation").value.trim();
-  const category = document.getElementById("exploreCategory").value;
+async function searchExplorePlaces() {
+  const location =
+    document.getElementById("exploreLocation").value.trim();
+
   const status = document.getElementById("exploreStatus");
 
   if (!location) {
@@ -1292,25 +1295,114 @@ function searchExplorePlaces() {
     return;
   }
 
-  openExploreMaps(category, location);
+  status.textContent = "Searching location...";
+
+  try {
+    const response = await fetch(
+      "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+      encodeURIComponent(location)
+    );
+
+    const places = await response.json();
+
+    if (!places.length) {
+      status.textContent = "Location not found. Try another area.";
+      return;
+    }
+
+    await loadExplorePlaces(
+      document.getElementById("exploreCategory").value,
+      Number(places[0].lat),
+      Number(places[0].lon)
+    );
+
+  } catch (error) {
+    status.textContent = "Location search failed. Please try again.";
+  }
 }
 
-function openExploreMaps(category, location) {
-  const searches = {
-    library: "libraries",
-    cafe: "cafes",
-    gaming: "gaming cafes",
-    study: "study places"
+async function loadExplorePlaces(category, lat, lon) {
+  const status = document.getElementById("exploreStatus");
+  const results = document.getElementById("exploreResults");
+
+  results.innerHTML = "";
+  status.textContent = "Finding nearby places...";
+
+  const filters = {
+    library: 'node["amenity"="library"](around:5000,LAT,LON);way["amenity"="library"](around:5000,LAT,LON);',
+    cafe: 'node["amenity"="cafe"](around:5000,LAT,LON);way["amenity"="cafe"](around:5000,LAT,LON);',
+    gaming: 'node["amenity"="internet_cafe"](around:5000,LAT,LON);way["amenity"="internet_cafe"](around:5000,LAT,LON);',
+    study: 'node["amenity"="library"](around:5000,LAT,LON);way["amenity"="library"](around:5000,LAT,LON);'
   };
 
-  const query = encodeURIComponent(`${searches[category]} near ${location}`);
-  const url = `https://www.google.com/maps/search/?api=1&query=${query}`;
+  const filter = filters[category] || filters.library;
+  const query =
+    `[out:json][timeout:25];(${filter.replaceAll("LAT", lat).replaceAll("LON", lon)});out center tags;`;
 
-  document.getElementById("exploreStatus").textContent =
-    "Opening nearby places in Google Maps...";
+  try {
+    const response = await fetch(
+      "https://overpass-api.de/api/interpreter",
+      {
+        method: "POST",
+        body: "data=" + encodeURIComponent(query)
+      }
+    );
 
-  window.open(url, "_blank");
+    if (!response.ok) {
+      throw new Error("Places service unavailable");
+    }
+
+    const data = await response.json();
+
+    if (!data.elements.length) {
+      status.textContent =
+        "No places found nearby. Try another category or area.";
+      return;
+    }
+
+    data.elements.forEach(place => {
+      const tags = place.tags || {};
+      const name = tags.name || "Unnamed place";
+      const address = [
+        tags["addr:street"],
+        tags["addr:city"]
+      ].filter(Boolean).join(", ") || "Address not available";
+
+      const placeLat = place.lat || place.center?.lat;
+      const placeLon = place.lon || place.center?.lon;
+
+      const card = document.createElement("div");
+      card.className = "panel";
+
+      const heading = document.createElement("h3");
+      heading.textContent = name;
+
+      const addressText = document.createElement("p");
+      addressText.textContent = address;
+
+      const mapLink = document.createElement("a");
+      mapLink.textContent = "📍 Open in Google Maps";
+      mapLink.href =
+        `https://www.google.com/maps/search/?api=1&query=${placeLat},${placeLon}`;
+      mapLink.target = "_blank";
+      mapLink.rel = "noopener noreferrer";
+
+      card.appendChild(heading);
+      card.appendChild(addressText);
+      card.appendChild(mapLink);
+
+      results.appendChild(card);
+    });
+
+    status.textContent =
+      `Found ${data.elements.length} places nearby!`;
+
+  } catch (error) {
+    status.textContent =
+      "Could not load places. Please try again later.";
+  }
 }
+
 /* AI CHAT */
 async function askAI(){
 if(isSending)return;
