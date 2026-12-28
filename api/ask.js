@@ -92,13 +92,7 @@ Answer follow-up questions using the conversation context.
 Explain in simple language with examples and step-by-step explanations.
 Be friendly, clear and educational.`
 
-Subject: ${subject || "General"}
-Preferred language: ${language || "English"}
 
-Remember the previous messages in this conversation.
-Answer follow-up questions using the conversation context.
-Explain in simple language with examples and step-by-step explanations.
-Be friendly, clear and educational.`
             }]
           },
           contents
