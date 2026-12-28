@@ -1345,7 +1345,7 @@ async function loadExplorePlaces(category, lat, lon) {
     const data = await response.json();
 
     if (!response.ok) {
-     throw new Error(data.details || data.error || "Places search failed.");
+    throw new Error(data.details || data.error || "Places search failed.");
     }
 
     if (!data.places || data.places.length === 0) {
