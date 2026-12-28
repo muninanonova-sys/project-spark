@@ -50,8 +50,10 @@ export default async function handler(req, res) {
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
-        },
+  "Content-Type": "application/x-www-form-urlencoded",
+  "Accept": "application/json",
+  "User-Agent": "ProjectSpark/1.0"
+},
         body: "data=" + encodeURIComponent(query)
       }
     );
