@@ -591,7 +591,11 @@ body:has(.spark-workspace) main {
 
     <button onclick="show('quiz')">
       ⚡ Quiz
+      
     </button>
+    <button onclick="show('explore')">
+  🧭 Explore
+</button>
 
     <button onclick="show('files')">
       📁 Files
@@ -739,6 +743,35 @@ body:has(.spark-workspace) main {
 <div id="quizResult" class="hidden"></div>
 <button id="retryQuizButton" class="hidden" onclick="resetQuiz()">Create Another Quiz</button>
 </div>
+</section>
+  <section id="explore" class="hidden">
+  <div class="panel">
+    <h2>🧭 Spark Explore</h2>
+    <p>Find places around you.</p>
+
+    <button onclick="findNearbyPlaces()">
+      📍 Use My Current Location
+    </button>
+
+    <h3>Or search manually</h3>
+
+    <input id="exploreLocation"
+      placeholder="Enter city or area, e.g. Dwarka Delhi">
+
+    <select id="exploreCategory">
+      <option value="library">📚 Libraries</option>
+      <option value="cafe">☕ Cafes</option>
+      <option value="gaming">🎮 Gaming Cafes</option>
+      <option value="study">📖 Study Places</option>
+    </select>
+
+    <button onclick="searchExplorePlaces()">
+      🔎 Find Places
+    </button>
+
+    <div id="exploreStatus"></div>
+    <div id="exploreResults"></div>
+  </div>
 </section>
 
 <section id="notes" class="hidden">
@@ -1222,6 +1255,61 @@ function removeSelectedImage() {
   container.scrollTop = container.scrollHeight;
 
   return message;
+}
+  /* SPARK EXPLORE */
+
+function findNearbyPlaces() {
+  const status = document.getElementById("exploreStatus");
+  const category = document.getElementById("exploreCategory").value;
+
+  if (!navigator.geolocation) {
+    status.textContent = "Location is not supported by your browser.";
+    return;
+  }
+
+  status.textContent = "📍 Getting your location...";
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      openExploreMaps(category, `${lat},${lon}`);
+    },
+    () => {
+      status.textContent = "Location permission denied. Please search manually.";
+    }
+  );
+}
+
+function searchExplorePlaces() {
+  const location = document.getElementById("exploreLocation").value.trim();
+  const category = document.getElementById("exploreCategory").value;
+  const status = document.getElementById("exploreStatus");
+
+  if (!location) {
+    status.textContent = "Please enter your city or area.";
+    return;
+  }
+
+  openExploreMaps(category, location);
+}
+
+function openExploreMaps(category, location) {
+  const searches = {
+    library: "libraries",
+    cafe: "cafes",
+    gaming: "gaming cafes",
+    study: "study places"
+  };
+
+  const query = encodeURIComponent(`${searches[category]} near ${location}`);
+  const url = `https://www.google.com/maps/search/?api=1&query=${query}`;
+
+  document.getElementById("exploreStatus").textContent =
+    "Opening nearby places in Google Maps...";
+
+  window.open(url, "_blank");
 }
 /* AI CHAT */
 async function askAI(){
