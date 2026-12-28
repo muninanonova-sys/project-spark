@@ -73,11 +73,12 @@ export default async function handler(req, res) {
       places: data.elements || []
     });
 
-  } catch (error) {
-    console.error("Explore API Error:", error);
+ } catch (error) {
+  console.error("Explore API Error:", error);
 
-    return res.status(500).json({
-      error: "Could not fetch nearby places."
-    });
-  }
+  return res.status(500).json({
+    error: "Could not fetch nearby places.",
+    details: error.message
+  });
+}
 }
