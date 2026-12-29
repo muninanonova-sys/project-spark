@@ -1072,7 +1072,7 @@ document.getElementById("chatGreeting").textContent =
 /* NAVIGATION */
 let chatHistory = [];
 let isSending = false;
-  let selectedImage = null;
+ let selectedImages = [];
 let sparkChats = JSON.parse(localStorage.getItem("sparkChats") || "[]");
 let currentChatId = Date.now().toString();
 
@@ -1182,36 +1182,59 @@ function saveSparkChat() {
 
   alert("Premium Notes feature is being prepared!");
 }
+
 function handleImageSelect(event) {
-  const file = event.target.files[0];
-  
-  if (!file) return;
+  const files = Array.from(event.target.files || []);
 
-  if (!file.type.startsWith("image/")) {
-    alert("Please select an image.");
-    return;
-  }
+  if (!files.length) return;
 
-  if (file.size > 5 * 1024 * 1024) {
-    alert("Image must be smaller than 5 MB.");
+  if (selectedImages.length + files.length > 3) {
+    alert("You can upload up to 3 photos in one message.");
     event.target.value = "";
     return;
   }
 
-  const reader = new FileReader();
+  files.forEach(file => {
+    if (!file.type.startsWith("image/")) {
+      alert("Please select image files only.");
+      return;
+    }
 
-  reader.onload = function(e) {
-    selectedImage = {
-      mimeType: file.type,
-      data: e.target.result.split(",")[1]
+    if (file.size > 800 * 1024) {
+      alert("Each photo must be smaller than 800 KB.");
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+      const image = {
+        mimeType: file.type,
+        data: e.target.result.split(",")[1]
+      };
+
+      selectedImages.push(image);
+
+      const preview = document.getElementById("imagePreviewWrap");
+      const img = document.createElement("img");
+
+      img.src = e.target.result;
+      img.style.width = "100px";
+      img.style.height = "100px";
+      img.style.objectFit = "cover";
+      img.style.borderRadius = "10px";
+      img.style.margin = "5px";
+
+      preview.appendChild(img);
+      preview.style.display = "block";
     };
 
-    document.getElementById("imagePreview").src = e.target.result;
-    document.getElementById("imagePreviewWrap").style.display = "block";
-  };
+    reader.readAsDataURL(file);
+  });
 
-  reader.readAsDataURL(file);
+  event.target.value = "";
 }
+
 
 function removeSelectedImage() {
   selectedImages = [];
