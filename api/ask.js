@@ -6,7 +6,7 @@ export default async function handler(req, res) {
 
   try {
    const { question, subject, language, history = [], images = [] } = req.body || {};
-    if (!question || !question.trim()) {
+   if ((!question || !question.trim()) && (!Array.isArray(images) || images.length === 0)) {
       return res.status(400).json({ error: "Question is required" });
     }
 
