@@ -5,8 +5,7 @@ export default async function handler(req, res) {
   }
 
   try {
-   const { question, subject, language, history = [], image = null } = req.body || {};
-
+   const { question, subject, language, history = [], images = [] } = req.body || {};
     if (!question || !question.trim()) {
       return res.status(400).json({ error: "Question is required" });
     }
@@ -33,20 +32,27 @@ export default async function handler(req, res) {
           }))
       : [];
 
-   const userParts = [
-  { text: question.trim() || "Please explain this image." }
+ 
+const userParts = [
+  { text: question.trim() || "Please explain these images." }
 ];
 
-if (image && image.data && image.mimeType) {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(image.mimeType)) {
+if (!Array.isArray(images) || images.length > 3) {
+  return res.status(400).json({
+    error: "You can upload up to 3 photos."
+  });
+}
+
+for (const image of images) {
+  if (!image || !["image/jpeg", "image/png", "image/webp"].includes(image.mimeType) || typeof image.data !== "string") {
     return res.status(400).json({
-      error: "Please upload a JPG, PNG, or WEBP image."
+      error: "Please upload valid JPG, PNG, or WEBP images."
     });
   }
 
-  if (image.data.length > 3500000) {
+  if (image.data.length > 1100000) {
     return res.status(413).json({
-      error: "Image is too large. Please choose a smaller image."
+      error: "Each image must be smaller than 800 KB."
     });
   }
 
@@ -57,6 +63,7 @@ if (image && image.data && image.mimeType) {
     }
   });
 }
+
 
 const contents = [
   ...safeHistory,
