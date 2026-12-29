@@ -1214,14 +1214,17 @@ function handleImageSelect(event) {
 }
 
 function removeSelectedImage() {
-  selectedImage = null;
+  selectedImages = [];
 
-  document.getElementById("imagePreview").src = "";
-  document.getElementById("imagePreviewWrap").style.display = "none";
+  const preview = document.getElementById("imagePreviewWrap");
+  preview.innerHTML = "";
+  preview.style.display = "none";
+
   document.getElementById("imageGalleryInput").value = "";
   document.getElementById("imageCameraInput").value = "";
 }
- function addMessage(role, text, image = null) {
+ 
+function addMessage(role, text, images = []) {
   const container = document.getElementById("chatMessages");
 
   const message = document.createElement("div");
@@ -1233,15 +1236,17 @@ function removeSelectedImage() {
   label.className = "message-label";
   label.textContent = role === "user" ? "YOU" : "PROJECT SPARK AI";
 
-  if (image && role === "user") {
-    const photo = document.createElement("img");
-    photo.src = `data:${image.mimeType};base64,${image.data}`;
-    photo.style.maxWidth = "240px";
-    photo.style.width = "100%";
-    photo.style.borderRadius = "12px";
-    photo.style.display = "block";
-    photo.style.marginBottom = "10px";
-    message.appendChild(photo);
+  if (images && role === "user") {
+    images.forEach(image => {
+      const photo = document.createElement("img");
+      photo.src = `data:${image.mimeType};base64,${image.data}`;
+      photo.style.maxWidth = "240px";
+      photo.style.width = "100%";
+      photo.style.borderRadius = "12px";
+      photo.style.display = "block";
+      photo.style.marginBottom = "10px";
+      message.appendChild(photo);
+    });
   }
 
   const content = document.createElement("div");
@@ -1256,6 +1261,7 @@ function removeSelectedImage() {
 
   return message;
 }
+
   
 /* SPARK EXPLORE */
 
@@ -1408,63 +1414,80 @@ try {
 }
 
 
+
 /* AI CHAT */
-async function askAI(){
-if(isSending)return;
-const questionBox=document.getElementById('question');
-const sendButton=document.getElementById('sendButton');
-const question=(questionBox?.value || '').trim() || (selectedImage ? "Please explain this image and help me solve the question." : "");
-if(!question){alert('Please enter a question');return;}
+async function askAI() {
+  if (isSending) return;
 
-const previousHistory=[...chatHistory];
-addMessage('user',question,selectedImage);
-questionBox.value='';
-const loadingMessage=addMessage('model','⚡ AI is thinking...');
-isSending=true;
-sendButton.disabled=true;
-sendButton.textContent='Thinking...';
+  const questionBox = document.getElementById('question');
+  const sendButton = document.getElementById('sendButton');
 
-try{
-const response=await fetch('/api/ask',{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({
-question:question,
-subject:document.getElementById('subject')?.value || 'Science',
-language:document.getElementById('language')?.value || 'English',
-history:previousHistory,
-  image:selectedImage
-})
-});
-const data=await response.json();
-if(!response.ok)throw new Error(data.details||data.error||'AI connection failed');
-if(!data.answer)throw new Error('No answer received');
-loadingMessage.lastChild.textContent=data.answer;
-chatHistory.push({role:'user',text:question},{role:'model',text:data.answer});
-  saveSparkChat();
-displayChatHistory();
-}catch(error){
-loadingMessage.lastChild.textContent='Connection Error: '+error.message;
-}finally{
-isSending=false;
-sendButton.disabled=false;
-sendButton.textContent='Send ➤';
-questionBox.focus();
+  const imagesToSend = [...selectedImages];
+
+  const question = (questionBox?.value || '').trim() ||
+    (imagesToSend.length
+      ? "Please explain these images and help me solve the questions."
+      : "");
+
+  if (!question && imagesToSend.length === 0) {
+    alert('Please enter a question or select a photo.');
+    return;
+  }
+
+  const previousHistory = [...chatHistory];
+
+  addMessage('user', question, imagesToSend);
+
+  questionBox.value = '';
+  removeSelectedImage();
+
+  const loadingMessage = addMessage('model', '⚡ AI is thinking...');
+
+  isSending = true;
+  sendButton.disabled = true;
+  sendButton.textContent = 'Thinking...';
+
+  try {
+    const response = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question: question,
+        subject: document.getElementById('subject')?.value || 'Science',
+        language: document.getElementById('language')?.value || 'English',
+        history: previousHistory,
+        images: imagesToSend
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.details || data.error || 'AI connection failed');
+    }
+
+    if (!data.answer) throw new Error('No answer received');
+
+    loadingMessage.lastChild.textContent = data.answer;
+
+    chatHistory.push(
+      { role: 'user', text: question },
+      { role: 'model', text: data.answer }
+    );
+
+    saveSparkChat();
+    displayChatHistory();
+
+  } catch (error) {
+    loadingMessage.lastChild.textContent = 'Connection Error: ' + error.message;
+  } finally {
+    isSending = false;
+    sendButton.disabled = false;
+    sendButton.textContent = 'Send ➤';
+    questionBox.focus();
+  }
 }
-}
 
-function newChat(){
-  if(isSending)return;
-
-  chatHistory=[];
-  currentChatId=Date.now().toString();
-
-  const chat=document.getElementById('chatMessages');
-  chat.innerHTML='';
-
-  addMessage('model',"Hello! 👋 I'm your AI tutor. What would you like to learn today?");
-  displayChatHistory();
-}
 
 /* MICROPHONE VOICE INPUT */
 let speechRecognition=null;
