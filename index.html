@@ -1072,7 +1072,8 @@ document.getElementById("chatGreeting").textContent =
 /* NAVIGATION */
 let chatHistory = [];
 let isSending = false;
- let selectedImages = [];
+  window.selectedImages = [];
+
 let sparkChats = JSON.parse(localStorage.getItem("sparkChats") || "[]");
 let currentChatId = Date.now().toString();
 
