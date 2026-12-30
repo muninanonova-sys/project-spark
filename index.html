@@ -1095,7 +1095,7 @@ function saveSparkChat() {
   chat.messages = [...chatHistory];
   localStorage.setItem("sparkChats", JSON.stringify(sparkChats));
 }
-  function show(id) {
+ function show(id) {
   document.querySelectorAll('main > section').forEach(section => {
     section.classList.add('hidden');
   });
@@ -1109,13 +1109,20 @@ function saveSparkChat() {
 
   target.classList.remove('hidden');
 
-  if (id === 'notes') {
-    displayNotes();
+  const appNav = document.getElementById("appNav");
+  const logoutButton = document.getElementById("logoutButton");
+
+  if (id === "loginSection") {
+    appNav.classList.add("hidden");
+    logoutButton.classList.add("hidden");
+    return;
   }
 
-  if (id === 'tutor') {
-    displayChatHistory();
-  }
+  appNav.classList.remove("hidden");
+  logoutButton.classList.remove("hidden");
+
+  if (id === 'notes') displayNotes();
+  if (id === 'tutor') displayChatHistory();
 }
 function displayChatHistory() {
   const list = document.getElementById("chatHistoryList");
