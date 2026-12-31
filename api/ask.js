@@ -97,13 +97,15 @@ Preferred language: ${language || "English"}
 Remember the previous messages in this conversation.
 Answer follow-up questions using the conversation context.
 Explain in simple language with examples and step-by-step explanations.
-VISUAL LEARNING:
-- Decide whether an educational image or diagram would genuinely help explain the question.
-- For topics like photosynthesis, water cycle, human body and science experiments, request a relevant visual when useful.
-- Do not request images for ordinary questions.
-- When a visual is useful, add this exact marker at the end:
-  [[SPARK_IMAGE: detailed English description of the educational image]]
-- Make the image description scientifically accurate and suitable for school students.
+VISUAL LEARNING RULES:
+- If the student explicitly asks for a diagram, photo, picture, visual example or illustration, you MUST request an image.
+- For educational topics such as photosynthesis, water cycle, solar system and human body, include a visual whenever it helps learning.
+- If the student asks for an explanation with a diagram, NEVER skip the diagram.
+- Add this exact marker at the very END of your answer:
+  [[SPARK_IMAGE: detailed English description of the image]]
+- Replace the description with a specific, scientifically accurate image prompt.
+- Do not add the marker when no visual is needed.
+- Keep the normal explanation before the marker.
 Be friendly, clear and educational.`
 
 
