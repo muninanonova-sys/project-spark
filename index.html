@@ -614,6 +614,15 @@ body:has(.spark-workspace) main {
       <div id="sidebarUserEmail">Loading email...</div>
     </div>
   </div>
+      <div class="spark-account-actions">
+  <button id="sidebarLoginButton" onclick="show('loginSection')">
+    🔑 Log In
+  </button>
+
+  <button id="sidebarLogoutButton" onclick="logoutSpark()">
+    🚪 Log Out
+  </button>
+</div>
 
       <div id="chatHistoryList" style="display:none"></div>
 </aside>
@@ -1067,6 +1076,11 @@ document.getElementById("chatGreeting").textContent =
 
    document.getElementById("sidebarUserName").textContent =
   studentName;
+   document.getElementById("sidebarLoginButton").classList.toggle(
+  "hidden", !user.isAnonymous
+);
+
+document.getElementById("sidebarLogoutButton").classList.remove("hidden");
    
     await loadSparkPremiumStatus(user);
     show("tutor");
