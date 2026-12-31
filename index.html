@@ -1578,15 +1578,58 @@ async function askAI() {
 
     if (!data.answer) throw new Error('No answer received');
 
-    loadingMessage.lastChild.textContent = data.answer;
+    let finalAnswer = data.answer;
+let imagePrompt = "";
 
-    chatHistory.push(
-      { role: 'user', text: question },
-      { role: 'model', text: data.answer }
-    );
+const imageMatch = finalAnswer.match(
+  /\[\[SPARK_IMAGE:\s*([\s\S]*?)\]\]/i
+);
 
-    saveSparkChat();
-    displayChatHistory();
+if (imageMatch) {
+  imagePrompt = imageMatch[1].trim();
+  finalAnswer = finalAnswer.replace(imageMatch[0], "").trim();
+}
+
+loadingMessage.lastChild.textContent = finalAnswer;
+
+if (imagePrompt) {
+  try {
+    const imageResponse = await fetch("/api/generate-image", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: imagePrompt })
+    });
+
+    if (!imageResponse.ok) {
+      throw new Error("Image generation failed");
+    }
+
+    const imageBlob = await imageResponse.blob();
+    const imageUrl = URL.createObjectURL(imageBlob);
+
+    const generatedImage = document.createElement("img");
+    generatedImage.src = imageUrl;
+    generatedImage.alt = imagePrompt;
+    generatedImage.style.width = "100%";
+    generatedImage.style.maxWidth = "420px";
+    generatedImage.style.borderRadius = "12px";
+    generatedImage.style.display = "block";
+    generatedImage.style.marginTop = "12px";
+
+    loadingMessage.appendChild(generatedImage);
+
+  } catch (imageError) {
+    console.error("Spark image error:", imageError);
+  }
+}
+
+chatHistory.push(
+  { role: "user", text: question },
+  { role: "model", text: finalAnswer }
+);
+
+saveSparkChat();
+displayChatHistory();
 
   } catch (error) {
     loadingMessage.lastChild.textContent = 'Connection Error: ' + error.message;
