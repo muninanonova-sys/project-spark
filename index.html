@@ -684,6 +684,9 @@ body:has(.spark-workspace) main {
 
           <button id="micButton" type="button"
             onclick="toggleVoiceInput()">🎙️</button>
+          <button type="button" onclick="generateSparkImage()">
+  🎨 Generate Photo
+</button>
 
           <button id="sendButton" onclick="askAI()">↑</button>
         </div>
@@ -1465,6 +1468,66 @@ try {
 
 
 /* AI CHAT */
+  async function generateSparkImage() {
+  const prompt = document.getElementById("question").value.trim();
+
+  if (!prompt) {
+    alert("Please describe the photo you want to generate.");
+    return;
+  }
+
+  const button = document.querySelector(
+    'button[onclick="generateSparkImage()"]'
+  );
+
+  button.disabled = true;
+  button.textContent = "Generating...";
+
+  try {
+    const response = await fetch("/api/generate-image", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || "Image generation failed");
+    }
+
+    const imageBlob = await response.blob();
+    const imageUrl = URL.createObjectURL(imageBlob);
+
+    const container = document.getElementById("chatMessages");
+
+    const message = document.createElement("div");
+    message.className = "message ai-message";
+
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = "PROJECT SPARK AI";
+
+    const image = document.createElement("img");
+    image.src = imageUrl;
+    image.alt = prompt;
+    image.style.width = "100%";
+    image.style.maxWidth = "400px";
+    image.style.borderRadius = "12px";
+
+    message.appendChild(label);
+    message.appendChild(image);
+    container.appendChild(message);
+
+    document.getElementById("question").value = "";
+    container.scrollTop = container.scrollHeight;
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "🎨 Generate Photo";
+  }
+}
 async function askAI() {
   if (isSending) return;
 
