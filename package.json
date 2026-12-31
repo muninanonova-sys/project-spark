@@ -1,0 +1,6 @@
+{
+  "type": "module",
+  "dependencies": {
+    "@huggingface/inference": "latest"
+  }
+}
