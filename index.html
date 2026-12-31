@@ -1601,6 +1601,17 @@ if (imageMatch) {
   imagePrompt = imageMatch[1].trim();
   finalAnswer = finalAnswer.replace(imageMatch[0], "").trim();
 }
+    if (!imagePrompt) {
+  const visualRequested =
+    /\b(photo|photos|picture|pictures|image|images|diagram|illustration|visual|draw|show me)\b/i.test(question);
+
+  if (visualRequested) {
+    imagePrompt =
+      "Create a clear educational illustration about: " +
+      question +
+      ". Include accurate labels, arrows and examples for school students.";
+  }
+}
 
 loadingMessage.lastChild.textContent = finalAnswer;
 
