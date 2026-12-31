@@ -1531,21 +1531,20 @@ async function askAI() {
 
     if (!data.answer) throw new Error('No answer received');
 
-    let finalAnswer = data.answer;
+   let finalAnswer = data.answer;
+
+loadingMessage.lastChild.textContent = finalAnswer;
 
 chatHistory.push(
-  loadingMessage.lastChild.textContent = finalAnswer;
   { role: "user", text: question },
   {
     role: "model",
-    text: finalAnswer,
-    generatedImage: generatedImageData
+    text: finalAnswer
   }
 );
 
 saveSparkChat();
 displayChatHistory();
-
   } catch (error) {
     loadingMessage.lastChild.textContent = 'Connection Error: ' + error.message;
   } finally {
