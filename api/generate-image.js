@@ -10,6 +10,11 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Please enter an image description." });
     }
 
+    if (!process.env.HF_TOKEN) {
+  return res.status(500).json({
+    error: "HF_TOKEN is missing in Vercel environment variables."
+  });
+}
     const response = await fetch(
       "https://router.huggingface.co/v1/images/generations",
       {
@@ -34,7 +39,10 @@ export default async function handler(req, res) {
 
     const image = await response.arrayBuffer();
 
-    res.setHeader("Content-Type", "image/jpeg");
+    res.setHeader(
+  "Content-Type",
+  response.headers.get("content-type") || "image/png"
+);
     return res.status(200).send(Buffer.from(image));
 
   } catch (error) {
