@@ -1183,11 +1183,12 @@ function sparkGoBack() {
 window.addEventListener("popstate", function() {
   sparkGoBack();
   history.pushState({ spark: true }, "");
-  function displayChatHistory() {
-    const list = document.getElementById("chatHistoryList");
 });
 
 history.pushState({ spark: true }, "");
+
+function displayChatHistory() {
+  const list = document.getElementById("chatHistoryList");
 
   if (!list) return;
 
