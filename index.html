@@ -698,6 +698,7 @@ body:has(.spark-workspace) main {
   </div>
 </section>
 <section id="quiz" class="hidden">
+  <button onclick="show('tutor')">← Back to AI Tutor</button>
 <div class="panel">
 <h2>⚡ AI Quiz Generator</h2>
 <p>Create a personalised quiz on any topic!</p>
@@ -1113,7 +1114,24 @@ function saveSparkChat() {
   chat.messages = [...chatHistory];
   localStorage.setItem("sparkChats", JSON.stringify(sparkChats));
 }
- function show(id) {
+let sparkNavigationHistory = [];
+let isGoingBack = false;
+
+function show(id) {
+  const currentSection = document.querySelector(
+    'main > section:not(.hidden)'
+  );
+
+  if (
+    currentSection &&
+    currentSection.id !== id &&
+    !isGoingBack
+  ) {
+    sparkNavigationHistory.push(currentSection.id);
+  }
+
+  isGoingBack = false;
+
   document.querySelectorAll('main > section').forEach(section => {
     section.classList.add('hidden');
   });
@@ -1142,8 +1160,25 @@ function saveSparkChat() {
   if (id === 'notes') displayNotes();
   if (id === 'tutor') displayChatHistory();
 }
-function displayChatHistory() {
-  const list = document.getElementById("chatHistoryList");
+
+function sparkGoBack() {
+  if (sparkNavigationHistory.length === 0) {
+    show("tutor");
+    return;
+  }
+
+  const previousSection = sparkNavigationHistory.pop();
+
+  isGoingBack = true;
+  show(previousSection);
+}
+
+window.addEventListener("popstate", function() {
+  sparkGoBack();
+  history.pushState({ spark: true }, "");
+});
+
+history.pushState({ spark: true }, "");
 
   if (!list) return;
 
