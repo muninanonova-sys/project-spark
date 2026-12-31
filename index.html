@@ -1615,40 +1615,56 @@ if (imageMatch) {
 
 loadingMessage.lastChild.textContent = finalAnswer;
 
+
 let generatedImageData = null;
 
 if (imagePrompt) {
   try {
-    const imageResponse = await fetch("/api/generate-image", {
+    const imageResponse = await fetch("/api/search-images", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: imagePrompt })
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        query: question
+      })
     });
 
     if (!imageResponse.ok) {
-     const errorText = await imageResponse.text();
-throw new Error("Image generation failed: " + errorText);
+      throw new Error(await imageResponse.text());
     }
 
-    const imageBlob = await imageResponse.blob();
+    const imageResult = await imageResponse.json();
 
-    generatedImageData = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(imageBlob);
-    });
+    if (imageResult.images && imageResult.images.length > 0) {
+      const selectedImage = imageResult.images[0];
 
-    const generatedImage = document.createElement("img");
-    generatedImage.src = generatedImageData;
-    generatedImage.alt = imagePrompt;
-    generatedImage.style.width = "100%";
-    generatedImage.style.maxWidth = "420px";
-    generatedImage.style.borderRadius = "12px";
-    generatedImage.style.display = "block";
-    generatedImage.style.marginTop = "12px";
+      generatedImageData = selectedImage.image;
 
-    loadingMessage.appendChild(generatedImage);
+      const generatedImage = document.createElement("img");
+      generatedImage.src = generatedImageData;
+      generatedImage.alt = selectedImage.title;
+      generatedImage.style.width = "100%";
+      generatedImage.style.maxWidth = "420px";
+      generatedImage.style.borderRadius = "12px";
+      generatedImage.style.display = "block";
+      generatedImage.style.marginTop = "12px";
+
+      loadingMessage.appendChild(generatedImage);
+
+      const sourceLink = document.createElement("a");
+      sourceLink.href = selectedImage.pageUrl;
+      sourceLink.target = "_blank";
+      sourceLink.rel = "noopener noreferrer";
+      sourceLink.textContent =
+        "Image source: Wikimedia Commons | " +
+        selectedImage.license;
+
+      sourceLink.style.display = "block";
+      sourceLink.style.marginTop = "8px";
+
+      loadingMessage.appendChild(sourceLink);
+    }
 
   } catch (imageError) {
     console.error("Spark image error:", imageError);
