@@ -1626,7 +1626,8 @@ if (imagePrompt) {
     });
 
     if (!imageResponse.ok) {
-      throw new Error("Image generation failed");
+     const errorText = await imageResponse.text();
+throw new Error("Image generation failed: " + errorText);
     }
 
     const imageBlob = await imageResponse.blob();
