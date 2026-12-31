@@ -1178,7 +1178,7 @@ function openSparkChat(id) {
   container.innerHTML = "";
 
   chatHistory.forEach(message => {
-    addMessage(message.role, message.text);
+    addMessage(message.role, message.text, [], message.generatedImage || null);
   });
 
   show("tutor");
@@ -1274,7 +1274,7 @@ function removeSelectedImage() {
   document.getElementById("imageCameraInput").value = "";
 }
  
-function addMessage(role, text, images = []) {
+function addMessage(role, text, images = [], generatedImage = null) {
   const container = document.getElementById("chatMessages");
 
   const message = document.createElement("div");
@@ -1285,6 +1285,8 @@ function addMessage(role, text, images = []) {
   const label = document.createElement("div");
   label.className = "message-label";
   label.textContent = role === "user" ? "YOU" : "PROJECT SPARK AI";
+
+  message.appendChild(label);
 
   if (images && role === "user") {
     images.forEach(image => {
@@ -1302,9 +1304,19 @@ function addMessage(role, text, images = []) {
   const content = document.createElement("div");
   content.className = "message-content";
   content.textContent = text;
-
-  message.appendChild(label);
   message.appendChild(content);
+
+  if (generatedImage) {
+    const photo = document.createElement("img");
+    photo.src = generatedImage;
+    photo.alt = "Project Spark educational illustration";
+    photo.style.width = "100%";
+    photo.style.maxWidth = "420px";
+    photo.style.borderRadius = "12px";
+    photo.style.display = "block";
+    photo.style.marginTop = "12px";
+    message.appendChild(photo);
+  }
 
   container.appendChild(message);
   container.scrollTop = container.scrollHeight;
@@ -1592,6 +1604,8 @@ if (imageMatch) {
 
 loadingMessage.lastChild.textContent = finalAnswer;
 
+let generatedImageData = null;
+
 if (imagePrompt) {
   try {
     const imageResponse = await fetch("/api/generate-image", {
@@ -1605,10 +1619,16 @@ if (imagePrompt) {
     }
 
     const imageBlob = await imageResponse.blob();
-    const imageUrl = URL.createObjectURL(imageBlob);
+
+    generatedImageData = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(imageBlob);
+    });
 
     const generatedImage = document.createElement("img");
-    generatedImage.src = imageUrl;
+    generatedImage.src = generatedImageData;
     generatedImage.alt = imagePrompt;
     generatedImage.style.width = "100%";
     generatedImage.style.maxWidth = "420px";
@@ -1625,7 +1645,11 @@ if (imagePrompt) {
 
 chatHistory.push(
   { role: "user", text: question },
-  { role: "model", text: finalAnswer }
+  {
+    role: "model",
+    text: finalAnswer,
+    generatedImage: generatedImageData
+  }
 );
 
 saveSparkChat();
