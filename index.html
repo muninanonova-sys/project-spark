@@ -1478,66 +1478,7 @@ try {
 
 
 /* AI CHAT */
-  async function generateSparkImage() {
-  const prompt = document.getElementById("question").value.trim();
-
-  if (!prompt) {
-    alert("Please describe the photo you want to generate.");
-    return;
-  }
-
-  const button = document.querySelector(
-    'button[onclick="generateSparkImage()"]'
-  );
-
-  button.disabled = true;
-  button.textContent = "Generating...";
-
-  try {
-    const response = await fetch("/api/generate-image", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt })
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || "Image generation failed");
-    }
-
-    const imageBlob = await response.blob();
-    const imageUrl = URL.createObjectURL(imageBlob);
-
-    const container = document.getElementById("chatMessages");
-
-    const message = document.createElement("div");
-    message.className = "message ai-message";
-
-    const label = document.createElement("div");
-    label.className = "message-label";
-    label.textContent = "PROJECT SPARK AI";
-
-    const image = document.createElement("img");
-    image.src = imageUrl;
-    image.alt = prompt;
-    image.style.width = "100%";
-    image.style.maxWidth = "400px";
-    image.style.borderRadius = "12px";
-
-    message.appendChild(label);
-    message.appendChild(image);
-    container.appendChild(message);
-
-    document.getElementById("question").value = "";
-    container.scrollTop = container.scrollHeight;
-
-  } catch (error) {
-    alert(error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "🎨 Generate Photo";
-  }
-}
+  
 async function askAI() {
   if (isSending) return;
 
@@ -1591,87 +1532,9 @@ async function askAI() {
     if (!data.answer) throw new Error('No answer received');
 
     let finalAnswer = data.answer;
-let imagePrompt = "";
-
-const imageMatch = finalAnswer.match(
-  /\[\[SPARK_IMAGE:\s*([\s\S]*?)\]\]/i
-);
-
-if (imageMatch) {
-  imagePrompt = imageMatch[1].trim();
-  finalAnswer = finalAnswer.replace(imageMatch[0], "").trim();
-}
-    if (!imagePrompt) {
-  const visualRequested =
-    /\b(photo|photos|picture|pictures|image|images|diagram|illustration|visual|draw|show me)\b/i.test(question);
-
-  if (visualRequested) {
-    imagePrompt =
-      "Create a clear educational illustration about: " +
-      question +
-      ". Include accurate labels, arrows and examples for school students.";
-  }
-}
-
-loadingMessage.lastChild.textContent = finalAnswer;
-
-
-let generatedImageData = null;
-
-if (imagePrompt) {
-  try {
-    const imageResponse = await fetch("/api/search-images", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        query: question
-      })
-    });
-
-    if (!imageResponse.ok) {
-      throw new Error(await imageResponse.text());
-    }
-
-    const imageResult = await imageResponse.json();
-
-    if (imageResult.images && imageResult.images.length > 0) {
-      const selectedImage = imageResult.images[0];
-
-      generatedImageData = selectedImage.image;
-
-      const generatedImage = document.createElement("img");
-      generatedImage.src = generatedImageData;
-      generatedImage.alt = selectedImage.title;
-      generatedImage.style.width = "100%";
-      generatedImage.style.maxWidth = "420px";
-      generatedImage.style.borderRadius = "12px";
-      generatedImage.style.display = "block";
-      generatedImage.style.marginTop = "12px";
-
-      loadingMessage.appendChild(generatedImage);
-
-      const sourceLink = document.createElement("a");
-      sourceLink.href = selectedImage.pageUrl;
-      sourceLink.target = "_blank";
-      sourceLink.rel = "noopener noreferrer";
-      sourceLink.textContent =
-        "Image source: Wikimedia Commons | " +
-        selectedImage.license;
-
-      sourceLink.style.display = "block";
-      sourceLink.style.marginTop = "8px";
-
-      loadingMessage.appendChild(sourceLink);
-    }
-
-  } catch (imageError) {
-    console.error("Spark image error:", imageError);
-  }
-}
 
 chatHistory.push(
+  loadingMessage.lastChild.textContent = finalAnswer;
   { role: "user", text: question },
   {
     role: "model",
