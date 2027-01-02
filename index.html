@@ -2391,6 +2391,36 @@ explanation.textContent=(correct?'✅ Correct! ':'❌ Incorrect. ')+
 });
 
 const percentage=score*10;
+  let sparkProgress = JSON.parse(
+  localStorage.getItem('sparkLearningProgress') ||
+  '{"quizzes":0,"correct":0}'
+);
+
+sparkProgress.quizzes++;
+sparkProgress.correct += score;
+
+localStorage.setItem(
+  'sparkLearningProgress',
+  JSON.stringify(sparkProgress)
+);
+  const progressCircle = document.querySelector('.spark-progress-circle');
+
+if (progressCircle) {
+  progressCircle.textContent = sparkProgress.quizzes;
+}
+  // SAVE PROJECT SPARK LEARNING PROGRESS
+let sparkProgress = JSON.parse(
+  localStorage.getItem('sparkLearningProgress') ||
+  '{"quizzes":0,"correct":0}'
+);
+
+sparkProgress.quizzes++;
+sparkProgress.correct += score;
+
+localStorage.setItem(
+  'sparkLearningProgress',
+  JSON.stringify(sparkProgress)
+);
 const result=document.getElementById('quizResult');
 result.classList.remove('hidden');
 let message='Keep practising! You can improve with every quiz.';
