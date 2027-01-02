@@ -62,14 +62,15 @@ body *{visibility:hidden!important}
 
 body {
   background: #050b1d;
-  body:has(#tutor:not(.hidden)) header {
+}
+
+body:has(#tutor:not(.hidden)) header {
   display: none;
 }
 
 body:has(#tutor:not(.hidden)) main {
   margin-left: 0;
   width: 100%;
-}
 }
 
 header {
@@ -497,6 +498,235 @@ body:has(.spark-workspace) main {
   font-weight: bold;
   z-index: 10;
 }
+  /* PROJECT SPARK FUTURISTIC SIDEBAR */
+
+#tutor .spark-chat-sidebar {
+  background: linear-gradient(180deg, #080f29, #101735, #160e35);
+  border-right: 1px solid #263b80;
+  box-shadow: 5px 0 30px rgba(35, 85, 255, 0.12);
+}
+
+#tutor .spark-new-chat {
+  background: linear-gradient(110deg, #0757a8, #4930bd);
+  border: 1px solid #398cff;
+  color: white;
+  font-weight: bold;
+  box-shadow: 0 0 15px rgba(35, 130, 255, 0.25);
+  transition: 0.3s;
+}
+
+#tutor .spark-new-chat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 22px rgba(35, 130, 255, 0.55);
+}
+
+#tutor .spark-chat-sidebar button {
+  transition: 0.25s ease;
+}
+
+#tutor .spark-chat-sidebar button:hover {
+  background: #192b5a;
+  color: #65e5ff;
+  box-shadow: 0 0 14px rgba(50, 130, 255, 0.2);
+}
+
+#tutor .spark-main-chat {
+  background:
+    radial-gradient(ellipse at 75% 5%, rgba(65, 35, 180, 0.13), transparent 40%),
+    #080d20;
+}
+  
+/* PROJECT SPARK FUTURISTIC HOME */
+
+.spark-home {
+  max-width: 1250px;
+  margin: auto;
+  padding: 25px;
+}
+
+.spark-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  min-height: 300px;
+  padding: 40px;
+  border: 1px solid #384b9b;
+  border-radius: 25px;
+  background:
+    radial-gradient(circle at 80% 30%, #5935a5 0%, transparent 35%),
+    linear-gradient(120deg, #10275c, #17133d 70%, #080f29);
+  box-shadow: 0 0 35px #3949ab30;
+}
+
+.spark-welcome-content {
+  max-width: 600px;
+}
+
+.spark-tag {
+  color: #70e7ff;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.spark-welcome h1 {
+  font-size: clamp(32px, 5vw, 54px);
+  line-height: 1.12;
+  margin: 18px 0;
+  background: linear-gradient(90deg, #fff, #72dcff, #b69aff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.spark-welcome p,
+.spark-section-heading p,
+.spark-class-panel p {
+  color: #aabce0;
+  line-height: 1.6;
+}
+
+.spark-welcome button {
+  margin-top: 18px;
+  background: linear-gradient(100deg, #087eea, #7945ed);
+  padding: 14px 24px;
+  font-weight: bold;
+  box-shadow: 0 0 20px #526bff55;
+}
+
+.spark-robot {
+  min-width: 200px;
+  text-align: center;
+  position: relative;
+}
+
+.robot-glow {
+  width: 170px;
+  height: 170px;
+  margin: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, #7b56ff66, #287dff22, transparent 70%);
+  box-shadow: 0 0 45px #7255ff55;
+}
+
+.robot-face {
+  position: absolute;
+  inset: 15px 0 auto;
+  font-size: 115px;
+  animation: sparkFloat 3s ease-in-out infinite;
+}
+
+.spark-robot span {
+  display: block;
+  margin-top: 12px;
+  color: #72dcff;
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+@keyframes sparkFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.spark-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 35px 0 18px;
+}
+
+.spark-section-heading h2,
+.spark-class-panel h2 {
+  margin-bottom: 5px;
+}
+
+.spark-live {
+  color: #65e9bb;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.spark-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.spark-feature {
+  padding: 23px;
+  min-height: 195px;
+  border: 1px solid #293e70;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #172849, #10152e);
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+.spark-feature:hover {
+  transform: translateY(-5px);
+  border-color: #6c75ff;
+  box-shadow: 0 0 22px #526bff30;
+}
+
+.spark-feature-icon {
+  font-size: 30px;
+  margin-bottom: 15px;
+}
+
+.spark-feature h3 {
+  margin: 5px 0;
+}
+
+.spark-feature p {
+  color: #aabce0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.spark-feature span {
+  display: inline-block;
+  color: #72dcff;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.spark-class-panel {
+  margin-top: 25px;
+  padding: 25px;
+  border: 1px solid #293e70;
+  border-radius: 18px;
+  background: #111b36;
+}
+
+.spark-select-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+@media(max-width:900px) {
+  .spark-feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width:600px) {
+  .spark-home { padding: 10px; }
+  .spark-welcome {
+    padding: 25px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .spark-robot { align-self: center; }
+  .spark-feature-grid { grid-template-columns: 1fr; }
+  .spark-select-grid { grid-template-columns: 1fr; }
+}
+  
 </style>
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -550,30 +780,87 @@ body:has(.spark-workspace) main {
   <p id="authStatus"></p>
 </section>
 
-<section id="home">
-<div class="hero">
-<h1>Welcome to Project Spark! ⚡</h1>
-<p>Your personal AI learning companion.</p>
-<button onclick="show('tutor')">Start Learning</button>
-</div>
-<div class="panel">
-<h2>Select Your Class</h2>
-<select id="class">
-<option>Class 2</option><option>Class 3</option>
-<option>Class 4</option><option>Class 5</option>
-<option>Class 6</option><option>Class 7</option>
-<option>Class 8</option><option>Class 9</option>
-<option>Class 10</option>
-</select>
-<select id="board">
-<option>CBSE</option><option>ICSE</option>
-</select>
-</div>
-<div class="cards">
-<div class="card"><h3>🤖 AI Tutor</h3><p>Learn with AI.</p><button onclick="show('tutor')">Open</button></div>
-<div class="card"><h3>📝 AI Quiz</h3><p>Create quizzes on any topic.</p><button onclick="show('quiz')">Open</button></div>
-<div class="card"><h3>📒 Notes</h3><p>Generate and save study notes.</p><button onclick="show('notes')">Open</button></div>
-</div>
+<section id="home" class="spark-home">
+
+  <div class="spark-welcome">
+    <div class="spark-welcome-content">
+      <span class="spark-tag">⚡ YOUR AI LEARNING SPACE</span>
+      <h1>Welcome to<br/>Project Spark!</h1>
+      <p>Your future of learning starts here. What would you like to explore today?</p>
+      <button onclick="show('tutor')">Start Learning →</button>
+    </div>
+
+    <div class="spark-robot">
+      <div class="robot-glow"></div>
+      <div class="robot-face">🤖</div>
+      <span>SPARK AI</span>
+    </div>
+  </div>
+
+  <div class="spark-section-heading">
+    <div>
+      <h2>Your Learning Hub</h2>
+      <p>Everything you need to learn smarter.</p>
+    </div>
+    <span class="spark-live">● READY TO LEARN</span>
+  </div>
+
+  <div class="spark-feature-grid">
+
+    <div class="spark-feature" onclick="show('tutor')">
+      <div class="spark-feature-icon">🤖</div>
+      <h3>AI Tutor</h3>
+      <p>Ask anything. Understand everything.</p>
+      <span>Explore Tutor ↗</span>
+    </div>
+
+    <div class="spark-feature" onclick="show('quiz')">
+      <div class="spark-feature-icon">🧠</div>
+      <h3>AI Quiz</h3>
+      <p>Test your knowledge with smart quizzes.</p>
+      <span>Start Quiz ↗</span>
+    </div>
+
+    <div class="spark-feature" onclick="show('notes')">
+      <div class="spark-feature-icon">📚</div>
+      <h3>Smart Notes</h3>
+      <p>Create and organize your study notes.</p>
+      <span>Open Notes ↗</span>
+    </div>
+
+    <div class="spark-feature" onclick="show('history')">
+      <div class="spark-feature-icon">✨</div>
+      <h3>Learning History</h3>
+      <p>Continue exploring your past chats.</p>
+      <span>View History ↗</span>
+    </div>
+
+  </div>
+
+  <div class="spark-class-panel">
+    <h2>🎓 Your Study Preferences</h2>
+    <p>Select your class and education board.</p>
+
+    <div class="spark-select-grid">
+      <select id="class">
+        <option>Class 2</option>
+        <option>Class 3</option>
+        <option>Class 4</option>
+        <option>Class 5</option>
+        <option>Class 6</option>
+        <option>Class 7</option>
+        <option>Class 8</option>
+        <option>Class 9</option>
+        <option>Class 10</option>
+      </select>
+
+      <select id="board">
+        <option>CBSE</option>
+        <option>ICSE</option>
+      </select>
+    </div>
+  </div>
+
 </section>
 
 <section id="tutor" class="hidden">
