@@ -861,6 +861,77 @@ body:has(.spark-workspace) main {
   }
 }
 
+  
+/* SPARK BOTTOM DASHBOARD */
+
+.spark-bottom-dashboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.spark-bottom-card {
+  padding: 22px;
+  min-height: 230px;
+  border: 1px solid #344b91;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #172b53, #171337);
+  box-shadow: 0 0 18px #3949ab20;
+}
+
+.spark-bottom-card h3 {
+  color: #e8f2ff;
+  margin-top: 0;
+}
+
+.spark-bottom-card p {
+  color: #aebfe7;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.spark-progress-circle {
+  width: 95px;
+  height: 95px;
+  margin: 20px auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 5px solid #65d9ff;
+  box-shadow: 0 0 20px #398dff66;
+  color: #65d9ff;
+  font-size: 35px;
+}
+
+.spark-bottom-card button {
+  display: block;
+  width: 100%;
+  margin: 9px 0;
+  text-align: left;
+  background: #263967;
+  border: 1px solid #354d8b;
+}
+
+.spark-bottom-card button:hover {
+  background: #344b91;
+}
+
+.spark-streak-card {
+  text-align: center;
+}
+
+.spark-streak-icon {
+  font-size: 55px;
+  margin: 22px 0 10px;
+}
+
+@media(max-width:850px) {
+  .spark-bottom-dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -1097,6 +1168,43 @@ body:has(.spark-workspace) main {
     </div>
 
   </div>
+
+<div class="spark-bottom-dashboard">
+
+  <div class="spark-bottom-card">
+    <h3>📊 Your Learning Progress</h3>
+    <div class="spark-progress-circle">⚡</div>
+    <p>Your learning activity will appear here.</p>
+  </div>
+
+  <div class="spark-bottom-card">
+    <h3>⚡ Quick Suggestions</h3>
+
+    <button onclick="document.getElementById('question').value='Explain photosynthesis in simple words'; document.getElementById('question').focus()">
+      🌱 Explain Photosynthesis →
+    </button>
+
+    <button onclick="document.getElementById('question').value='Help me solve a maths problem'; document.getElementById('question').focus()">
+      ➗ Help me with Maths →
+    </button>
+
+    <button onclick="document.getElementById('question').value='Help me prepare for my exams'; document.getElementById('question').focus()">
+      📚 Prepare for Exams →
+    </button>
+
+    <button onclick="document.getElementById('question').value='Create study notes for me'; document.getElementById('question').focus()">
+      📝 Generate Study Notes →
+    </button>
+  </div>
+
+  <div class="spark-bottom-card spark-streak-card">
+    <h3>🔥 Daily Learning</h3>
+    <div class="spark-streak-icon">🚀</div>
+    <h2>Start Today!</h2>
+    <p>Keep learning and build your daily streak.</p>
+  </div>
+
+</div>
 
 </div>
 
