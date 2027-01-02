@@ -726,7 +726,141 @@ body:has(.spark-workspace) main {
   .spark-feature-grid { grid-template-columns: 1fr; }
   .spark-select-grid { grid-template-columns: 1fr; }
 }
-  
+
+/* SPARK FUTURISTIC AI DASHBOARD */
+
+#tutor .spark-main-chat {
+  background:
+    radial-gradient(ellipse at 75% 10%, #34207835, transparent 40%),
+    #080d20;
+}
+
+#chatWelcome.spark-dashboard {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto 25px;
+  padding: 10px 0;
+}
+
+.spark-hero {
+  min-height: 270px;
+  padding: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid #3949ab;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 80% 40%, #6636c966, transparent 38%),
+    linear-gradient(120deg, #10265b, #111333);
+  box-shadow: 0 0 30px #3549c533;
+  overflow: hidden;
+}
+
+.spark-hero-text {
+  max-width: 650px;
+}
+
+.spark-tag {
+  color: #55dcff;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.spark-hero h1 {
+  color: white;
+  font-size: clamp(28px, 4vw, 45px);
+  margin: 18px 0 12px;
+  line-height: 1.2;
+}
+
+.spark-hero p {
+  color: #c2d0f5;
+  line-height: 1.6;
+}
+
+.spark-hero-robot {
+  font-size: 125px;
+  min-width: 160px;
+  text-align: center;
+  filter: drop-shadow(0 0 25px #438bff);
+  animation: sparkRobotFloat 3s ease-in-out infinite;
+}
+
+@keyframes sparkRobotFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-13px); }
+}
+
+.spark-dashboard-heading {
+  margin: 30px 0 18px;
+  color: #f0f4ff;
+  font-size: 22px;
+}
+
+.spark-dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.spark-dashboard-card {
+  padding: 22px 18px;
+  min-height: 175px;
+  border: 1px solid #344b91;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #142b59, #17133b);
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+.spark-dashboard-card:hover {
+  transform: translateY(-5px);
+  border-color: #65d9ff;
+  box-shadow: 0 0 24px #367cff55;
+}
+
+.spark-dashboard-card > div {
+  font-size: 34px;
+  margin-bottom: 12px;
+}
+
+.spark-dashboard-card h3 {
+  color: white;
+  margin: 8px 0;
+}
+
+.spark-dashboard-card p {
+  color: #aebfe7;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media(max-width:900px) {
+  .spark-dashboard-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media(max-width:600px) {
+  .spark-hero {
+    padding: 22px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .spark-hero-robot {
+    align-self: center;
+    font-size: 90px;
+  }
+
+  .spark-dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
